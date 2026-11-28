@@ -1,0 +1,14 @@
+{
+  "slug": "landslide-lidar",
+  "title": "Locating the Landslides",
+  "tagline": "Teaching a CNN to recognise mapped landslides in Czech LiDAR terrain.",
+  "summary": "A convolutional network reads 2 m LiDAR terrain and learns what the landslides mapped by the Czech Geological Survey (ČGS) look like. On map sheets and regions it never saw in training, it agrees with ČGS's mapped landslides better than slope, the official susceptibility map and simple terrain statistics. Rebuilt independently from public data, it reproduces an earlier pre-registered result.",
+  "tags": ["machine learning", "CNN", "LiDAR", "landslides", "replication"],
+  "status": "stub",
+  "repo": "https://github.com/Mark-Bugden/landslide-lidar",
+  "kitVersion": "0.5.0",
+  "built": "2026-11-29",
+  "demo": { "entry": "demo.js", "height": 675, "needsWebGL": false },
+  "writeup": "/projects/landslide-lidar/",
+  "about": "The interactive demo is still being built. The image is a hillshade of a 3 × 3 km square of 2 m terrain on one of the 20 map sheets held out from training, chosen for illustration. It shows terrain only, with no model output.\n\nTerrain: DMR 5G © ČÚZK, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Landslide labels: ČGS slope-deformation register, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)."
+}
