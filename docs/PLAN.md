@@ -38,7 +38,7 @@ If this plan and the brief disagree, the brief wins. On anything technical about
 | 1 | Agents | P1-01 … P1-18, then **■ STOP and report** |
 | 2 | Mark | Runs one command overnight (training → evaluation → stage 2 → verdict) |
 | 3 (when told) | Agent | P3-01: audit the run and write `REPLICATION.md`, then **■ STOP** |
-| 3b (when told, after phase 3) | Agents | Model improvement on the verified baseline, planned at that point (§10a) |
+| 3b (when told, after phase 3) | Agents | Model improvement on the verified baseline: **`docs/PLAN_IMPROVEMENT.md`** |
 | 4 (when told, only if REPLICATED) | Agents | The demo, planned at that point (§10), with the best verified model |
 
 **Phase-1 waves.** Tasks in the same wave can run in parallel. Use one git worktree per agent.
@@ -696,7 +696,8 @@ Sizes are rough agent effort: S < 1 h, M 1–3 h, L 3 h or more.
   - `--smoke` never writes to `results/`.
 
 ### P1-15 · Demo stub release (optional) · S · on hold
-- **Status:** deferred to 2026-11-27, when Mark works on it and the remote exists. Don't start it before then.
+- **Status:** superseded by **`docs/PLAN_STUB.md`** (2026-11-28), which an agent follows. The card below is kept
+  for the record.
 - **Depends on:** the M0 names (title "Locating the Landslides"), P1-01 and G1 (for the still). Independent of
   everything else.
 - **Do:** follow the site contract's appendix.
@@ -819,7 +820,7 @@ details. Phases 1–3 need nothing beyond what they already produce: `results/me
 
 ## 10a. Model improvement (planned after verification)
 
-Not split into tasks yet; planned with Mark after phase 3. Agreed principles (2026-11-27):
+Planned in detail in **`docs/PLAN_IMPROVEMENT.md`** (2026-11-28). Agreed principles (2026-11-27):
 
 - **Start from the verified baseline.** The frozen replication run is the reference every change is compared with.
   It is never re-run with changed settings; improvements are new, separately recorded runs.
