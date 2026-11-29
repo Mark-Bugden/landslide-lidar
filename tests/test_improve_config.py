@@ -109,3 +109,23 @@ def test_nights_and_selection_values():
     assert sel["guard"]["reference"] == "R0" and sel["guard"]["tolerance"] == sel["tie_margin"] == 0.005
     assert sel["shortlist_size"] == 3
     assert CFG["runner"]["wall_clock_h"] == 8.0
+
+
+def test_weights_block():
+    w = CFG["weights"]
+    assert w["resnet18"] == {k: BASE["sources"]["weights"][k] for k in ("file", "sha256")}
+    import torchvision
+    from pathlib import Path
+    from urllib.parse import urlparse
+    for arch in ("resnet18", "resnet34"):
+        url = torchvision.models.get_model_weights(arch)["IMAGENET1K_V1"].url
+        assert w[arch]["file"] == Path(urlparse(url).path).name
+        assert len(w[arch]["sha256"]) == 64 and w[arch]["sha256"].startswith(w[arch]["file"].split("-")[1][:8])
+    assert {resolve(CFG, c)["arch"] for c in configuration_names(CFG)} <= set(w) - {"note"}
+
+
+def test_training_streams_and_regression_block():
+    st = CFG["training"]["streams"]
+    assert set(st) == {"order", "d4", "shift", "noise"} and len(set(st.values())) == 4
+    reg = CFG["regression"]
+    assert (reg["run"], reg["seed"], reg["reference_dir"]) == ("a_f0", 0, "data/runs/a_f0_s0")
