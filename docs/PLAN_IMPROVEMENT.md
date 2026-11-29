@@ -174,6 +174,10 @@ Ask Mark about M1–M4 (§2) and the §5 list. Record the answers. Nothing else 
 - **Regression test:** with R0's settings on D0, the new code must reproduce a replication unit bit for bit
   (e.g. `data/runs/a_f0_s0/history.csv`, `preds_test.csv`, `best.pt`), so R0 really is the replication recipe.
 - The CNN must still never see a reserved-sheet window during training or selection.
+- **As built (I-03):** `landslide.improve.train` (the switches; D0 keeps the replication's data path, D1 streams),
+  `units` (rows; reserved sheets refused), `crops`, `model` (ResNet-34 weights fetched, sha256 in the config) and
+  `regression`. The regression test passed on a_f0 seed 0 (`results/improve/regression_r0.json`); choices in
+  `docs/decisions/I-03.md`.
 
 ### I-04 · Dev-sheet detection · S
 Score arbitrary sheets with the stage-2 code (lattice, TTA, seed ensemble, NMS, matching, P@R50) and pool them, with

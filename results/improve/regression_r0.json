@@ -1,0 +1,47 @@
+{
+ "checks": {
+  "best.pt": {
+   "detail": "122 tensors identical; kept epoch 6 / check 6",
+   "ok": true
+  },
+  "done.json": {
+   "detail": "identical: best epoch 6; best AUC 0.8098498903693709; epochs run 14; stop reason early_stopping; rows (2968, 770, 672)",
+   "ok": true
+  },
+  "history": {
+   "detail": "14 rows; columns epoch, lr, train_loss, train_auc, val_loss, val_auc identical",
+   "ok": true
+  },
+  "norm.json": {
+   "detail": "mean and std identical",
+   "ok": true
+  },
+  "preds_test.csv": {
+   "detail": "16985 bytes identical",
+   "ok": true
+  },
+  "preds_val.csv": {
+   "detail": "19508 bytes identical",
+   "ok": true
+  }
+ },
+ "config_hash": "1ae1a9b787d8cb2567c265ae8812d28dc913c80c888edfc8103740f55d895adb",
+ "device": "NVIDIA GeForce RTX 3060",
+ "gate": "GI-1",
+ "git_commit": "1cd849174f9ea7a994864cea24114d496d315860",
+ "git_dirty": false,
+ "improve_config_hash": "27f5bc26457d4e5b080d7285a98666d038480ebe410f4086fcb5c7d6b160ea40",
+ "pass": true,
+ "quarter_epoch_logging": {
+  "checks": 14,
+  "evaluations": 56,
+  "log_every_epochs": 0.25
+ },
+ "recipe": "R0",
+ "reference_config_hash": "1ae1a9b787d8cb2567c265ae8812d28dc913c80c888edfc8103740f55d895adb",
+ "reference_dir": "data/runs/a_f0_s0",
+ "reference_git_commit": "dba23cf5c7ea39499f7caeb28126910c6ca26494",
+ "task": "I-03",
+ "torch": "2.14.1+cu130",
+ "unit": "a_f0_s0"
+}
