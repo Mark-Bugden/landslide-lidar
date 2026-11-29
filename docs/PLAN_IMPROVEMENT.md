@@ -78,8 +78,11 @@ Details, the reasons and two agent readings (R0's training rows, the shortlist) 
   strata), assigned greedily to balance eligible polygons, with a fixed seed recorded in `configs/improve.json`. Every
   sheet is outer-test exactly once.
 - **Inner validation.** Within each outer fold's training blocks, carve inner-validation blocks by the replication's
-  rule (≥ 15 % of the training eligible polygons, seeded). Early stopping and every selection decision use inner
-  validation only.
+  rule (≥ 15 % of the training eligible polygons, seeded), applied within each stratum (I-01). Early stopping and
+  every selection decision use inner validation only.
+- **As built (I-01):** `docs/IMPROVEMENT_PROTOCOL.md` is the one-page protocol; `docs/decisions/I-01.md` records
+  the choices (folds balanced per stratum, two extra dev-sheet conditions, every configuration evaluated on D1's
+  rows).
 - **Inner metrics,** logged every quarter epoch (the per-epoch logs hid the early learning, `REPLICATION.md` §7):
   - matched-pair ROC AUC (positives against their slope-matched negatives: the hard negatives);
   - background ROC AUC (positives against unmatched background patches: the easy negatives that dominate a sheet);
@@ -110,7 +113,7 @@ Default list for Night 1. I-01 may adjust it, and it is frozen in the commit bef
 | A1 | S1 + translation jitter ±8 px and small per-channel noise, on top of D4 | augmentation |
 | A2 | W1 + A1 | combined |
 | B1 | S1 on ResNet-34 (fixed in I-00) | capacity (scope M3) |
-| P1 | S1 with class-balanced sampling by stratum | the flysch of the Zlín region dominates D1 |
+| P1 | S1 with sampling weighted by stratum (shares ∝ √size; I-01) | the flysch of the Zlín region dominates D1 |
 
 Ranking rule (fixed in advance): the mean selection score over the screened folds. The shortlist is R0 plus the
 top 3 of the others that pass the M1 guard. Ties within 0.005 go to the simpler configuration (fewer changes from

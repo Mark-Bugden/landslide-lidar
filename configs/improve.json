@@ -1,0 +1,305 @@
+{
+  "name": "landslide_lidar_improvement",
+  "status": "DRAFT (I-01). The configurations, seeds and ranking rule freeze in the commit before Night 1 (I-06), which writes this file's hash to configs/improve.sha256.",
+  "base": {
+    "config": "configs/landslide.json",
+    "config_hash": "1ae1a9b787d8cb2567c265ae8812d28dc913c80c888edfc8103740f55d895adb",
+    "note": "The frozen replication config, read-only. Every value this file doesn't set (channels, patch, sampling rules, stage-2 lattice and matching, bootstrap) comes from it."
+  },
+  "decisions": [
+    "docs/decisions/I-00.md",
+    "docs/decisions/I-01.md"
+  ],
+  "paths": {
+    "data_dir": "data/improve",
+    "smoke_dir": "data/improve/smoke",
+    "results_dir": "results/improve",
+    "figures_dir": "figures/improve",
+    "splits": "data/improve/splits.json",
+    "shortlist": "results/improve/shortlist.json"
+  },
+  "splits": {
+    "note": "Built by scripts/build_improve_splits.py from the replication's stage-1 sheets and 15 km blocks (data/derived/sheets.parquet), which are not changed. The 20 reserved sheets stay outside every split.",
+    "seed": 2911,
+    "streams": {
+      "outer_folds": 1,
+      "inner_val": 2,
+      "dev_sheets": 3
+    },
+    "outer_folds": {
+      "n": 5,
+      "strata_order": [
+        "F_ZLMS",
+        "N_other",
+        "F_other",
+        "N_ZLMS"
+      ],
+      "rule": "Stratum by stratum in strata_order: the stratum's blocks sorted by id and permuted with SeedSequence([seed, outer_folds, i]) (i = the stratum's index in F_ZLMS, F_other, N_ZLMS, N_other), then stable-sorted by eligible polygons, descending. Each block goes to the fold with the fewest eligible polygons of that stratum so far; ties to the fold with the fewest eligible polygons overall, then the lowest index."
+    },
+    "inner_val": {
+      "frac": 0.15,
+      "runs": {
+        "outer_0": 0,
+        "outer_1": 1,
+        "outer_2": 2,
+        "outer_3": 3,
+        "outer_4": 4,
+        "final": 5
+      },
+      "rule": "The replication's rule (D10) within each stratum: a run's training blocks of one stratum, sorted by id and permuted with SeedSequence([seed, inner_val, run index, i]), are added until they hold >= frac of that stratum's training eligible polygons (exact comparison). Run outer_k trains on every fold but k; run final trains on every stage-1 block."
+    },
+    "dev_sheets": {
+      "per_fold": 3,
+      "full_sheets_only": true,
+      "min_eligible_polygons": 5,
+      "require_valid_dtm": true,
+      "min_dist_m": 300,
+      "rule": "Candidates: the fold's sheets that are full, have >= min_eligible_polygons eligible polygons and a fully valid DTM, and lie more than min_dist_m from every stage-1 sheet of another fold and from every reserved sheet. Sorted by sheet number, permuted with SeedSequence([seed, dev_sheets, fold]); the first per_fold are taken."
+    }
+  },
+  "datasets": {
+    "D0": {
+      "dir": "data/dataset",
+      "note": "The replication dataset, read-only: 3,566 positives, 3,566 slope-matched negatives and 4,000 background patches at 150 px."
+    },
+    "D1": {
+      "dir": "data/improve/D1",
+      "positives": "Every eligible stage-1 polygon with a feasible point gives k = clip(floor(area / sampling.pts_area_unit_m2), 1, sampling.max_pts_per_poly) points, >= sampling.min_pt_spacing_m apart (fewer if there is no room). No water-filling cap.",
+      "negatives": "1:1 slope-matched by the replication's matching: look-alikes first (sampling.lookalike_frac), levels 1-6.",
+      "background": "Unused random candidates by the replication's background rule, as many as the positives.",
+      "stored_px": 166,
+      "patch_rule": "The replication's patch rule (the square inside its own sheet, more than 150 m from every reserved sheet) applies to the stored 166 px square; validity to that square plus the 28 px channel context.",
+      "crop": "A model sees 150 px crops. The centre crop starts at offset 8 px; detr is re-planed by least squares over the crop, which equals detr computed on the 150 px window itself.",
+      "note": "I-02 builds it and may refine these values before the Night 1 freeze."
+    }
+  },
+  "recipe_R0": {
+    "note": "The replication recipe, as its stage-2 unit trained (matched pairs plus background). Each value equals the frozen replication config (tests/test_improve_config.py).",
+    "dataset": "D0",
+    "training_rows": "matched_and_background",
+    "arch": "resnet18",
+    "lr": 0.0003,
+    "weight_decay": 0.01,
+    "batch_size": 64,
+    "max_epochs": 40,
+    "warmup_epochs": 2,
+    "check_every_epochs": 1,
+    "patience_checks": 8,
+    "head_dropout": 0.0,
+    "translate_px": 0,
+    "noise_std": 0.0,
+    "sampling": "uniform"
+  },
+  "recipe_keys": {
+    "dataset": "D0 or D1 (datasets). Every configuration is evaluated on the same rows (evaluation.rows), whatever it trains on.",
+    "training_rows": "matched_and_background: the dataset's positives, slope-matched negatives and background patches in the run's training blocks, minus its inner-val blocks.",
+    "arch": "resnet18 or resnet34 with torchvision IMAGENET1K_V1 weights; conv1 = mean of the RGB filters replicated over the 7 channels x 3/7; a single-logit head (float32 under bf16 autocast, as the replication).",
+    "lr": "AdamW peak learning rate (torch defaults otherwise; weight decay on every parameter, as the replication).",
+    "weight_decay": "AdamW weight decay.",
+    "batch_size": "Samples per step; drop_last, so floor(rows / batch_size) steps per epoch.",
+    "max_epochs": "Training length in epochs.",
+    "warmup_epochs": "Linear warm-up over floor(warmup_epochs x steps per epoch) steps, then cosine to 0 at the last step of max_epochs (the replication's schedule when warmup_epochs = 2).",
+    "check_every_epochs": "Early-stopping checks after global steps floor(j x check_every_epochs x steps per epoch), j = 1 ... max_epochs / check_every_epochs.",
+    "patience_checks": "Stop after this many consecutive checks without a strictly higher early-stopping metric; the best check's weights are restored (ties keep the earliest).",
+    "head_dropout": "Dropout probability before the final linear layer, training only.",
+    "translate_px": "Per training sample, an integer shift (dy, dx) uniform in [-t, t] x [-t, t]; the 150 px crop is taken at offset (8 + dy, 8 + dx) of the stored patch and detr re-planed over it. Needs stored_px >= 150 + 2t. Evaluation always uses the centre crop.",
+    "noise_std": "Per training sample, after normalisation, i.i.d. Gaussian noise of this standard deviation (in units of each channel's training std) added to every pixel.",
+    "sampling": "uniform: a fresh permutation of the training rows each epoch (the replication). stratum_sqrt: each epoch draws as many samples with replacement, each row weighted by 1 / sqrt(training rows in its stratum), so stratum shares are proportional to the square root of their sizes.",
+    "order": "Per training sample: crop (translate_px), random D4 transform, normalisation, noise."
+  },
+  "change_groups": {
+    "dataset": [
+      "dataset"
+    ],
+    "schedule": [
+      "max_epochs",
+      "warmup_epochs",
+      "check_every_epochs",
+      "patience_checks"
+    ],
+    "learning_rate": [
+      "lr"
+    ],
+    "regularisation": [
+      "weight_decay",
+      "head_dropout"
+    ],
+    "augmentation": [
+      "translate_px",
+      "noise_std"
+    ],
+    "architecture": [
+      "arch"
+    ],
+    "sampling": [
+      "sampling"
+    ]
+  },
+  "configurations": [
+    {
+      "name": "R0",
+      "base": null,
+      "overrides": {},
+      "why": "reference: the replication recipe"
+    },
+    {
+      "name": "D1",
+      "base": "R0",
+      "overrides": {
+        "dataset": "D1"
+      },
+      "why": "about 5x the data, against memorisation"
+    },
+    {
+      "name": "S1",
+      "base": "D1",
+      "overrides": {
+        "max_epochs": 12,
+        "warmup_epochs": 0.5,
+        "check_every_epochs": 0.25,
+        "patience_checks": 8
+      },
+      "why": "it learns within an epoch"
+    },
+    {
+      "name": "S2",
+      "base": "S1",
+      "overrides": {
+        "lr": 0.0001
+      },
+      "why": "gentler fine-tuning"
+    },
+    {
+      "name": "W1",
+      "base": "S1",
+      "overrides": {
+        "weight_decay": 0.05,
+        "head_dropout": 0.3
+      },
+      "why": "regularisation"
+    },
+    {
+      "name": "A1",
+      "base": "S1",
+      "overrides": {
+        "translate_px": 8,
+        "noise_std": 0.05
+      },
+      "why": "augmentation"
+    },
+    {
+      "name": "A2",
+      "base": "W1",
+      "overrides": {
+        "translate_px": 8,
+        "noise_std": 0.05
+      },
+      "why": "regularisation and augmentation combined"
+    },
+    {
+      "name": "B1",
+      "base": "S1",
+      "overrides": {
+        "arch": "resnet34"
+      },
+      "why": "capacity (I-00: S1 on ResNet-34)"
+    },
+    {
+      "name": "P1",
+      "base": "S1",
+      "overrides": {
+        "sampling": "stratum_sqrt"
+      },
+      "why": "the flysch of the Zlín region dominates D1"
+    }
+  ],
+  "evaluation": {
+    "rows": "Every configuration is evaluated on the same patches: D1's rows in the inner-val blocks (early stopping, selection) and in the outer-test fold (outer estimates). A model trained on D0 sees them as centre crops.",
+    "tta_views": 8,
+    "early_stopping_metric": "ROC AUC over all inner-val evaluation rows (positives against matched negatives and background), 8-view TTA: the replication's metric",
+    "log_every_epochs": 0.25,
+    "log_note": "Every configuration logs the inner metrics after global steps floor(j x 0.25 x steps per epoch); logging never changes training.",
+    "inner_metrics": {
+      "matched_pair_auc": "ROC AUC of the positives against the slope-matched negatives (random and look-alike) among the evaluation rows",
+      "background_auc": "ROC AUC of the positives against the background rows among the evaluation rows",
+      "loss": "mean BCE over the 8 views on all evaluation rows"
+    },
+    "selection_score": "mean of matched_pair_auc and background_auc on inner validation, at the kept checkpoint",
+    "outer": {
+      "after": "the selection-freeze commit (GI-3); outer-test predictions are written before it but no metric is computed",
+      "pooled_matched_pair_auc": "matched_pair_auc of the outer-test rows pooled over the 5 folds (seed ensemble per fold), with the replication's sheet bootstrap (eval.bootstrap)",
+      "dev_sheet_p_at_r50": "The 15 dev sheets scored like stage 2 (lattice, 8-view TTA, seed ensemble, NMS, matching) with their own fold's models and pooled; sheet bootstrap as the replication's stage-2 CI (a replicate that never reaches 50 % recall counts as precision 0)",
+      "by_kraj": "pooled matched_pair_auc by kraj, reported"
+    }
+  },
+  "selection": {
+    "unit_means": "A configuration's score is the mean over its (outer fold, seed) units of the per-unit value; every compared configuration must have the same units.",
+    "guard": {
+      "metric": "matched_pair_auc",
+      "reference": "R0",
+      "tolerance": 0.005,
+      "rule": "A configuration is eligible only if its mean inner matched_pair_auc >= R0's minus tolerance (I-00 M1)."
+    },
+    "tie_margin": 0.005,
+    "rank_rule": "Repeatedly, among the eligible configurations not yet ranked, take those whose mean selection score is within tie_margin of the highest; of these rank the one with the fewest change groups, then the earliest in the configurations list.",
+    "shortlist_size": 3,
+    "shortlist_rule": "R0 plus the first shortlist_size configurations other than R0 by the rank rule over the Night 1 units (I-00 R2).",
+    "final_rule": "The first configuration by the rank rule over the Night 2 units, R0 included. If R0 is chosen there is no new model, and the demo keeps the replication model."
+  },
+  "seeds": {
+    "screening": [
+      0
+    ],
+    "confirmation": [
+      0,
+      1
+    ],
+    "final": [
+      0,
+      1,
+      2
+    ]
+  },
+  "nights": {
+    "1": {
+      "name": "screening",
+      "configurations": "all",
+      "outer_folds": [
+        0,
+        1
+      ],
+      "seeds": "screening",
+      "outputs": "inner metrics only"
+    },
+    "2": {
+      "name": "confirmation",
+      "configurations": "R0 and the shortlist (paths.shortlist)",
+      "outer_folds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "seeds": "confirmation",
+      "outputs": "inner metrics; outer-test and dev-sheet predictions written, not evaluated before the selection freeze"
+    },
+    "3": {
+      "name": "final",
+      "configurations": "the configuration chosen at the selection freeze",
+      "training": "every stage-1 block, inner validation from run 'final'",
+      "seeds": "final",
+      "outputs": "the final model; the 20 reserved sheets scored once, after the final pre-registration commit"
+    }
+  },
+  "final_check": {
+    "comparison": "P@R50 on the 20 reserved sheets against the replication model's (0.581), paired sheet bootstrap (eval.bootstrap)",
+    "words": "'improved', 'no clear change' and 'worse', defined in the final pre-registration (I-08) before Night 3",
+    "demo_rule": "The demo uses the new model unless the check says 'worse' (I-00 M4)."
+  },
+  "runner": {
+    "wall_clock_h": 8.0,
+    "eval_reserve_min": 15,
+    "resume": "A night that doesn't finish continues when its command is run again; finished units are skipped."
+  }
+}
