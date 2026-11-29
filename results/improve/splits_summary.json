@@ -1,0 +1,611 @@
+{
+ "task": "I-01",
+ "config_hash": "5e6f65459953740ac62f2a74541b21c1c81b29830ea35659436473baeb99e5be",
+ "splits_hash": "0e1f5464c4ee58a513685cda0ec7e59d0aad70eb364f977a626b581401738ae7",
+ "base_config_hash": "1ae1a9b787d8cb2567c265ae8812d28dc913c80c888edfc8103740f55d895adb",
+ "code_commit": "50d29f7dd3fd8b78b3760c75823b13c844b99634",
+ "inputs": {
+  "sheets_parquet_sha256": "e8a70a300cfd550a736fd00ea03d9d6f6a518a4bf0e2585f5e36ceb54a9695ba",
+  "replication_splits_config_hash": "1ae1a9b787d8cb2567c265ae8812d28dc913c80c888edfc8103740f55d895adb",
+  "d0_meta": true
+ },
+ "stage1": {
+  "n_sheets": 751,
+  "n_blocks": 166,
+  "n_eligible": 14617,
+  "strata": {
+   "F_ZLMS": {
+    "n_blocks": 34,
+    "n_sheets": 242,
+    "n_eligible": 8000
+   },
+   "F_other": {
+    "n_blocks": 18,
+    "n_sheets": 42,
+    "n_eligible": 575
+   },
+   "N_ZLMS": {
+    "n_blocks": 18,
+    "n_sheets": 39,
+    "n_eligible": 372
+   },
+   "N_other": {
+    "n_blocks": 96,
+    "n_sheets": 428,
+    "n_eligible": 5670
+   }
+  }
+ },
+ "outer_folds": {
+  "n": 5,
+  "strata_order": [
+   "F_ZLMS",
+   "N_other",
+   "F_other",
+   "N_ZLMS"
+  ],
+  "n_eligible_range": [
+   2906,
+   2967
+  ],
+  "per_fold": {
+   "0": {
+    "n_blocks": 35,
+    "n_sheets": 142,
+    "n_eligible": 2908,
+    "strata": {
+     "F_ZLMS": {
+      "n_blocks": 6,
+      "n_sheets": 41,
+      "n_eligible": 1602
+     },
+     "F_other": {
+      "n_blocks": 5,
+      "n_sheets": 9,
+      "n_eligible": 102
+     },
+     "N_ZLMS": {
+      "n_blocks": 5,
+      "n_sheets": 9,
+      "n_eligible": 70
+     },
+     "N_other": {
+      "n_blocks": 19,
+      "n_sheets": 83,
+      "n_eligible": 1134
+     }
+    },
+    "d0_rows": {
+     "positives": 644,
+     "background": 717,
+     "matched_negatives": 643
+    }
+   },
+   "1": {
+    "n_blocks": 35,
+    "n_sheets": 170,
+    "n_eligible": 2907,
+    "strata": {
+     "F_ZLMS": {
+      "n_blocks": 7,
+      "n_sheets": 53,
+      "n_eligible": 1601
+     },
+     "F_other": {
+      "n_blocks": 5,
+      "n_sheets": 11,
+      "n_eligible": 102
+     },
+     "N_ZLMS": {
+      "n_blocks": 4,
+      "n_sheets": 6,
+      "n_eligible": 69
+     },
+     "N_other": {
+      "n_blocks": 19,
+      "n_sheets": 100,
+      "n_eligible": 1135
+     }
+    },
+    "d0_rows": {
+     "positives": 781,
+     "background": 962,
+     "matched_negatives": 782
+    }
+   },
+   "2": {
+    "n_blocks": 31,
+    "n_sheets": 155,
+    "n_eligible": 2967,
+    "strata": {
+     "F_ZLMS": {
+      "n_blocks": 7,
+      "n_sheets": 52,
+      "n_eligible": 1598
+     },
+     "F_other": {
+      "n_blocks": 1,
+      "n_sheets": 5,
+      "n_eligible": 165
+     },
+     "N_ZLMS": {
+      "n_blocks": 4,
+      "n_sheets": 11,
+      "n_eligible": 70
+     },
+     "N_other": {
+      "n_blocks": 19,
+      "n_sheets": 87,
+      "n_eligible": 1134
+     }
+    },
+    "d0_rows": {
+     "positives": 724,
+     "background": 819,
+     "matched_negatives": 722
+    }
+   },
+   "3": {
+    "n_blocks": 30,
+    "n_sheets": 136,
+    "n_eligible": 2929,
+    "strata": {
+     "F_ZLMS": {
+      "n_blocks": 7,
+      "n_sheets": 52,
+      "n_eligible": 1600
+     },
+     "F_other": {
+      "n_blocks": 3,
+      "n_sheets": 6,
+      "n_eligible": 103
+     },
+     "N_ZLMS": {
+      "n_blocks": 1,
+      "n_sheets": 5,
+      "n_eligible": 93
+     },
+     "N_other": {
+      "n_blocks": 19,
+      "n_sheets": 73,
+      "n_eligible": 1133
+     }
+    },
+    "d0_rows": {
+     "positives": 702,
+     "background": 694,
+     "matched_negatives": 704
+    }
+   },
+   "4": {
+    "n_blocks": 35,
+    "n_sheets": 148,
+    "n_eligible": 2906,
+    "strata": {
+     "F_ZLMS": {
+      "n_blocks": 7,
+      "n_sheets": 44,
+      "n_eligible": 1599
+     },
+     "F_other": {
+      "n_blocks": 4,
+      "n_sheets": 11,
+      "n_eligible": 103
+     },
+     "N_ZLMS": {
+      "n_blocks": 4,
+      "n_sheets": 8,
+      "n_eligible": 70
+     },
+     "N_other": {
+      "n_blocks": 20,
+      "n_sheets": 85,
+      "n_eligible": 1134
+     }
+    },
+    "d0_rows": {
+     "positives": 715,
+     "background": 808,
+     "matched_negatives": 715
+    }
+   }
+  }
+ },
+ "inner_val": {
+  "frac": 0.15,
+  "runs": {
+   "outer_0": {
+    "n_training_blocks": 131,
+    "n_inner_val_blocks": 22,
+    "n_inner_val_sheets": 108,
+    "n_training_eligible": 11709,
+    "n_inner_val_eligible": 2094,
+    "frac_eligible": 0.178837,
+    "strata": {
+     "F_ZLMS": {
+      "n_training_blocks": 28,
+      "n_inner_val_blocks": 3,
+      "n_training_eligible": 6398,
+      "n_inner_val_eligible": 1239,
+      "frac_eligible": 0.193654
+     },
+     "F_other": {
+      "n_training_blocks": 13,
+      "n_inner_val_blocks": 2,
+      "n_training_eligible": 473,
+      "n_inner_val_eligible": 87,
+      "frac_eligible": 0.183932
+     },
+     "N_ZLMS": {
+      "n_training_blocks": 13,
+      "n_inner_val_blocks": 3,
+      "n_training_eligible": 302,
+      "n_inner_val_eligible": 64,
+      "frac_eligible": 0.211921
+     },
+     "N_other": {
+      "n_training_blocks": 77,
+      "n_inner_val_blocks": 14,
+      "n_training_eligible": 4536,
+      "n_inner_val_eligible": 704,
+      "frac_eligible": 0.155203
+     }
+    }
+   },
+   "outer_1": {
+    "n_training_blocks": 131,
+    "n_inner_val_blocks": 24,
+    "n_inner_val_sheets": 95,
+    "n_training_eligible": 11710,
+    "n_inner_val_eligible": 2218,
+    "frac_eligible": 0.189411,
+    "strata": {
+     "F_ZLMS": {
+      "n_training_blocks": 27,
+      "n_inner_val_blocks": 4,
+      "n_training_eligible": 6399,
+      "n_inner_val_eligible": 1154,
+      "frac_eligible": 0.180341
+     },
+     "F_other": {
+      "n_training_blocks": 13,
+      "n_inner_val_blocks": 4,
+      "n_training_eligible": 473,
+      "n_inner_val_eligible": 75,
+      "frac_eligible": 0.158562
+     },
+     "N_ZLMS": {
+      "n_training_blocks": 14,
+      "n_inner_val_blocks": 3,
+      "n_training_eligible": 303,
+      "n_inner_val_eligible": 110,
+      "frac_eligible": 0.363036
+     },
+     "N_other": {
+      "n_training_blocks": 77,
+      "n_inner_val_blocks": 13,
+      "n_training_eligible": 4535,
+      "n_inner_val_eligible": 879,
+      "frac_eligible": 0.193826
+     }
+    }
+   },
+   "outer_2": {
+    "n_training_blocks": 135,
+    "n_inner_val_blocks": 32,
+    "n_inner_val_sheets": 123,
+    "n_training_eligible": 11650,
+    "n_inner_val_eligible": 1923,
+    "frac_eligible": 0.165064,
+    "strata": {
+     "F_ZLMS": {
+      "n_training_blocks": 27,
+      "n_inner_val_blocks": 6,
+      "n_training_eligible": 6402,
+      "n_inner_val_eligible": 1002,
+      "frac_eligible": 0.156514
+     },
+     "F_other": {
+      "n_training_blocks": 17,
+      "n_inner_val_blocks": 5,
+      "n_training_eligible": 410,
+      "n_inner_val_eligible": 63,
+      "frac_eligible": 0.153659
+     },
+     "N_ZLMS": {
+      "n_training_blocks": 14,
+      "n_inner_val_blocks": 3,
+      "n_training_eligible": 302,
+      "n_inner_val_eligible": 54,
+      "frac_eligible": 0.178808
+     },
+     "N_other": {
+      "n_training_blocks": 77,
+      "n_inner_val_blocks": 18,
+      "n_training_eligible": 4536,
+      "n_inner_val_eligible": 804,
+      "frac_eligible": 0.177249
+     }
+    }
+   },
+   "outer_3": {
+    "n_training_blocks": 136,
+    "n_inner_val_blocks": 23,
+    "n_inner_val_sheets": 119,
+    "n_training_eligible": 11688,
+    "n_inner_val_eligible": 2521,
+    "frac_eligible": 0.215691,
+    "strata": {
+     "F_ZLMS": {
+      "n_training_blocks": 27,
+      "n_inner_val_blocks": 5,
+      "n_training_eligible": 6400,
+      "n_inner_val_eligible": 1483,
+      "frac_eligible": 0.231719
+     },
+     "F_other": {
+      "n_training_blocks": 15,
+      "n_inner_val_blocks": 3,
+      "n_training_eligible": 472,
+      "n_inner_val_eligible": 230,
+      "frac_eligible": 0.487288
+     },
+     "N_ZLMS": {
+      "n_training_blocks": 17,
+      "n_inner_val_blocks": 2,
+      "n_training_eligible": 279,
+      "n_inner_val_eligible": 49,
+      "frac_eligible": 0.175627
+     },
+     "N_other": {
+      "n_training_blocks": 77,
+      "n_inner_val_blocks": 13,
+      "n_training_eligible": 4537,
+      "n_inner_val_eligible": 759,
+      "frac_eligible": 0.167291
+     }
+    }
+   },
+   "outer_4": {
+    "n_training_blocks": 131,
+    "n_inner_val_blocks": 25,
+    "n_inner_val_sheets": 122,
+    "n_training_eligible": 11711,
+    "n_inner_val_eligible": 1999,
+    "frac_eligible": 0.170694,
+    "strata": {
+     "F_ZLMS": {
+      "n_training_blocks": 27,
+      "n_inner_val_blocks": 7,
+      "n_training_eligible": 6401,
+      "n_inner_val_eligible": 994,
+      "frac_eligible": 0.155288
+     },
+     "F_other": {
+      "n_training_blocks": 14,
+      "n_inner_val_blocks": 2,
+      "n_training_eligible": 472,
+      "n_inner_val_eligible": 200,
+      "frac_eligible": 0.423729
+     },
+     "N_ZLMS": {
+      "n_training_blocks": 14,
+      "n_inner_val_blocks": 4,
+      "n_training_eligible": 302,
+      "n_inner_val_eligible": 70,
+      "frac_eligible": 0.231788
+     },
+     "N_other": {
+      "n_training_blocks": 76,
+      "n_inner_val_blocks": 12,
+      "n_training_eligible": 4536,
+      "n_inner_val_eligible": 735,
+      "frac_eligible": 0.162037
+     }
+    }
+   },
+   "final": {
+    "n_training_blocks": 166,
+    "n_inner_val_blocks": 34,
+    "n_inner_val_sheets": 142,
+    "n_training_eligible": 14617,
+    "n_inner_val_eligible": 3017,
+    "frac_eligible": 0.206404,
+    "strata": {
+     "F_ZLMS": {
+      "n_training_blocks": 34,
+      "n_inner_val_blocks": 6,
+      "n_training_eligible": 8000,
+      "n_inner_val_eligible": 1819,
+      "frac_eligible": 0.227375
+     },
+     "F_other": {
+      "n_training_blocks": 18,
+      "n_inner_val_blocks": 7,
+      "n_training_eligible": 575,
+      "n_inner_val_eligible": 93,
+      "frac_eligible": 0.161739
+     },
+     "N_ZLMS": {
+      "n_training_blocks": 18,
+      "n_inner_val_blocks": 6,
+      "n_training_eligible": 372,
+      "n_inner_val_eligible": 111,
+      "frac_eligible": 0.298387
+     },
+     "N_other": {
+      "n_training_blocks": 96,
+      "n_inner_val_blocks": 15,
+      "n_training_eligible": 5670,
+      "n_inner_val_eligible": 994,
+      "frac_eligible": 0.175309
+     }
+    }
+   }
+  }
+ },
+ "dev_sheets": {
+  "per_fold": {
+   "0": {
+    "n_candidates": 15,
+    "n_candidates_flysch": 5,
+    "sheets": [
+     {
+      "sheet": "02-34-14",
+      "flysch": false,
+      "stratum": "N_other",
+      "kraj": "Ústecký",
+      "n_eligible": 18,
+      "block": "N_other-011"
+     },
+     {
+      "sheet": "11-22-22",
+      "flysch": false,
+      "stratum": "N_other",
+      "kraj": "Karlovarský",
+      "n_eligible": 34,
+      "block": "N_other-039"
+     },
+     {
+      "sheet": "25-43-06",
+      "flysch": true,
+      "stratum": "F_ZLMS",
+      "kraj": "Zlínský",
+      "n_eligible": 36,
+      "block": "F_ZLMS-026"
+     }
+    ]
+   },
+   "1": {
+    "n_candidates": 23,
+    "n_candidates_flysch": 5,
+    "sheets": [
+     {
+      "sheet": "03-33-15",
+      "flysch": false,
+      "stratum": "N_other",
+      "kraj": "Středočeský",
+      "n_eligible": 6,
+      "block": "N_other-022"
+     },
+     {
+      "sheet": "24-41-06",
+      "flysch": false,
+      "stratum": "N_other",
+      "kraj": "Jihomoravský",
+      "n_eligible": 23,
+      "block": "N_other-068"
+     },
+     {
+      "sheet": "25-34-06",
+      "flysch": true,
+      "stratum": "F_ZLMS",
+      "kraj": "Zlínský",
+      "n_eligible": 40,
+      "block": "F_ZLMS-023"
+     }
+    ]
+   },
+   "2": {
+    "n_candidates": 31,
+    "n_candidates_flysch": 7,
+    "sheets": [
+     {
+      "sheet": "02-33-03",
+      "flysch": false,
+      "stratum": "N_other",
+      "kraj": "Ústecký",
+      "n_eligible": 10,
+      "block": "N_other-006"
+     },
+     {
+      "sheet": "13-41-24",
+      "flysch": false,
+      "stratum": "N_other",
+      "kraj": "Pardubický",
+      "n_eligible": 9,
+      "block": "N_other-049"
+     },
+     {
+      "sheet": "25-22-23",
+      "flysch": true,
+      "stratum": "F_ZLMS",
+      "kraj": "Moravskoslezský",
+      "n_eligible": 25,
+      "block": "F_ZLMS-015"
+     }
+    ]
+   },
+   "3": {
+    "n_candidates": 22,
+    "n_candidates_flysch": 11,
+    "sheets": [
+     {
+      "sheet": "15-44-03",
+      "flysch": false,
+      "stratum": "N_ZLMS",
+      "kraj": "Moravskoslezský",
+      "n_eligible": 12,
+      "block": "N_ZLMS-002"
+     },
+     {
+      "sheet": "25-23-22",
+      "flysch": true,
+      "stratum": "F_ZLMS",
+      "kraj": "Zlínský",
+      "n_eligible": 67,
+      "block": "F_ZLMS-018"
+     },
+     {
+      "sheet": "26-11-16",
+      "flysch": true,
+      "stratum": "F_ZLMS",
+      "kraj": "Moravskoslezský",
+      "n_eligible": 22,
+      "block": "F_ZLMS-016"
+     }
+    ]
+   },
+   "4": {
+    "n_candidates": 27,
+    "n_candidates_flysch": 7,
+    "sheets": [
+     {
+      "sheet": "02-41-15",
+      "flysch": false,
+      "stratum": "N_other",
+      "kraj": "Ústecký",
+      "n_eligible": 12,
+      "block": "N_other-013"
+     },
+     {
+      "sheet": "02-42-16",
+      "flysch": false,
+      "stratum": "N_other",
+      "kraj": "Ústecký",
+      "n_eligible": 39,
+      "block": "N_other-013"
+     },
+     {
+      "sheet": "34-21-04",
+      "flysch": true,
+      "stratum": "F_other",
+      "kraj": "Jihomoravský",
+      "n_eligible": 7,
+      "block": "F_other-002"
+     }
+    ]
+   }
+  },
+  "n_sheets": 15,
+  "n_flysch": 6,
+  "n_targets": 360
+ },
+ "checks": {
+  "every_stage1_sheet_in_one_fold": true,
+  "no_reserved_sheet_in_a_fold": true,
+  "inner_val_inside_training_blocks": true,
+  "dev_sheets_in_their_fold": true,
+  "dev_sheets_more_than_min_dist_from_other_folds_and_reserved": true
+ }
+}
