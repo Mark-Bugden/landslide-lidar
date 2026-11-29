@@ -64,14 +64,27 @@
     },
     "D1": {
       "dir": "data/improve/D1",
+      "sampling": "The replication's sampling code, seed (sampling.seed) and named streams, with three switches: the patch rule and validity apply to the stored square; slope means (and so the matching bins) are over the 150 px centre; every feasible polygon is taken (no water-filling).",
       "positives": "Every eligible stage-1 polygon with a feasible point gives k = clip(floor(area / sampling.pts_area_unit_m2), 1, sampling.max_pts_per_poly) points, >= sampling.min_pt_spacing_m apart (fewer if there is no room). No water-filling cap.",
       "negatives": "1:1 slope-matched by the replication's matching: look-alikes first (sampling.lookalike_frac), levels 1-6.",
-      "background": "Unused random candidates by the replication's background rule, as many as the positives.",
+      "background": "Unused random candidates by the replication's background rule, as many as the matched positives (the first ones of the replication's background draw order).",
       "stored_px": 166,
       "patch_rule": "The replication's patch rule (the square inside its own sheet, more than 150 m from every reserved sheet) applies to the stored 166 px square; validity to that square plus the 28 px channel context.",
-      "crop": "A model sees 150 px crops. The centre crop starts at offset 8 px; detr is re-planed by least squares over the crop, which equals detr computed on the 150 px window itself.",
-      "note": "I-02 builds it and may refine these values before the Night 1 freeze."
+      "crop": "A model sees 150 px crops. The centre crop starts at offset 8 px; detr is re-planed by least squares over the crop (landslide.channels.detrend), which equals detr computed on the 150 px window itself.",
+      "statistics": "meta.csv holds the replication's columns; its statistics are those of the 150 px centre crop, so they are defined as in D0.",
+      "order": {
+        "seed": 2911,
+        "stream": 4,
+        "rule": "Rows are stored sorted by outer fold. Within a fold, the rows (taken in the replication's assemble order) are permuted with default_rng(SeedSequence([seed, stream, fold])), then stably grouped by their block's inner-validation key (a bit per run, runs in sorted name order). A run then reads only its own folds and skips its inner-validation rows, which lie in a few contiguous stretches; consecutive rows are a random sample of their group. id = row number."
+      }
     }
+  },
+  "loader": {
+    "chunk_rows": 32,
+    "buffer_chunks": 64,
+    "prefetch_batches": 8,
+    "rule": "Streaming from the D1 memmap (landslide.improve.stream). An epoch's rows (each training row once, or the stratum_sqrt draw) are grouped by storage chunk (row // chunk_rows); the distinct chunks go in random order, buffer_chunks at a time, and the rows of each group are shuffled. The sequence is then cut into batches (drop_last). A background thread reads whole chunks (contiguous) and assembles the batches in order; no worker processes. The order is drawn on the CPU from the unit's seed, so the batches never depend on thread timing.",
+    "note": "chunk_rows and buffer_chunks change the order, so they are part of the recipe; prefetch_batches only changes speed. D0 (R0) keeps the replication's GPU-resident data path."
   },
   "recipe_R0": {
     "note": "The replication recipe, as its stage-2 unit trained (matched pairs plus background). Each value equals the frozen replication config (tests/test_improve_config.py).",

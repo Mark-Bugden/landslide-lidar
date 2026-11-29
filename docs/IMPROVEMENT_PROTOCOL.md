@@ -32,7 +32,7 @@ sheets. The model learns to agree with the ČGS mappers, who drew the landslides
 | Id | Change from R0 |
 | --- | --- |
 | R0 | none: the replication recipe (ResNet-18, matched pairs plus background, dataset D0) |
-| D1 | dataset D1: every feasible landslide point (~18,000 against 3,566), 1:1 slope-matched negatives, as many background patches |
+| D1 | dataset D1: every feasible landslide point (17,705 against 3,566), 1:1 slope-matched negatives, as many background patches (53,115 patches) |
 | S1 | D1, trained 12 epochs, warm-up ½ epoch, early-stopping checks every ¼ epoch with patience 8 checks |
 | S2 | S1 with learning rate 1e-4 |
 | W1 | S1 with weight decay 0.05 and dropout 0.3 before the head |

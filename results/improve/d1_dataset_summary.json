@@ -1,0 +1,298 @@
+{
+  "task": "I-02",
+  "improve_config_hash": "ca7c08f57b781fb4fc1eb52a0dc86838c4f3b18dc8fe46dfc30048c609135e36",
+  "git_commit": "72ddb51e124e94d264bd6f961e297435eb322700",
+  "n_patches": 53115,
+  "patch_shape": [
+    7,
+    166,
+    166
+  ],
+  "channels": [
+    "slope",
+    "lrm_s",
+    "lrm_l",
+    "curv_prof",
+    "curv_plan",
+    "svf",
+    "detr"
+  ],
+  "by_label": {
+    "0": 35410,
+    "1": 17705
+  },
+  "by_kind": {
+    "background": 17705,
+    "negative": 17705,
+    "positive": 17705
+  },
+  "by_source": {
+    "background": 17705,
+    "cut": 1068,
+    "positive": 17705,
+    "quarry": 76,
+    "random": 15580,
+    "rock": 963,
+    "spoil": 18
+  },
+  "by_kraj": {
+    "Hlavní město Praha": {
+      "positive": 4,
+      "negative": 4,
+      "background": 42,
+      "total": 50
+    },
+    "Jihomoravský": {
+      "positive": 1806,
+      "negative": 1853,
+      "background": 4740,
+      "total": 8399
+    },
+    "Karlovarský": {
+      "positive": 226,
+      "negative": 235,
+      "background": 231,
+      "total": 692
+    },
+    "Královéhradecký": {
+      "positive": 1218,
+      "negative": 1244,
+      "background": 1506,
+      "total": 3968
+    },
+    "Liberecký": {
+      "positive": 672,
+      "negative": 675,
+      "background": 733,
+      "total": 2080
+    },
+    "Moravskoslezský": {
+      "positive": 2340,
+      "negative": 2368,
+      "background": 2066,
+      "total": 6774
+    },
+    "Olomoucký": {
+      "positive": 253,
+      "negative": 268,
+      "background": 746,
+      "total": 1267
+    },
+    "Pardubický": {
+      "positive": 459,
+      "negative": 442,
+      "background": 898,
+      "total": 1799
+    },
+    "Plzeňský": {
+      "positive": 3,
+      "negative": 3,
+      "background": 29,
+      "total": 35
+    },
+    "Středočeský": {
+      "positive": 501,
+      "negative": 429,
+      "background": 857,
+      "total": 1787
+    },
+    "Vysočina": {
+      "positive": 75,
+      "negative": 75,
+      "background": 285,
+      "total": 435
+    },
+    "Zlínský": {
+      "positive": 7502,
+      "negative": 7474,
+      "background": 3282,
+      "total": 18258
+    },
+    "Ústecký": {
+      "positive": 2646,
+      "negative": 2635,
+      "background": 2290,
+      "total": 7571
+    }
+  },
+  "by_flysch": {
+    "False": {
+      "positive": 7550,
+      "negative": 7550,
+      "background": 12019,
+      "total": 27119
+    },
+    "True": {
+      "positive": 10155,
+      "negative": 10155,
+      "background": 5686,
+      "total": 25996
+    }
+  },
+  "by_fold": {
+    "-1": {
+      "positive": 7550,
+      "negative": 7550,
+      "background": 12019,
+      "total": 27119
+    },
+    "0": {
+      "positive": 1963,
+      "negative": 1943,
+      "background": 910,
+      "total": 4816
+    },
+    "1": {
+      "positive": 2130,
+      "negative": 2132,
+      "background": 1173,
+      "total": 5435
+    },
+    "2": {
+      "positive": 2143,
+      "negative": 2151,
+      "background": 1279,
+      "total": 5573
+    },
+    "3": {
+      "positive": 2078,
+      "negative": 2102,
+      "background": 1311,
+      "total": 5491
+    },
+    "4": {
+      "positive": 1841,
+      "negative": 1827,
+      "background": 1013,
+      "total": 4681
+    }
+  },
+  "by_group_b": {
+    "test": {
+      "positive": 7863,
+      "negative": 7863,
+      "background": 12357,
+      "total": 28083
+    },
+    "train": {
+      "positive": 9842,
+      "negative": 9842,
+      "background": 5348,
+      "total": 25032
+    }
+  },
+  "by_stratum": {
+    "F_ZLMS": {
+      "positive": 9385,
+      "negative": 9385,
+      "background": 4557,
+      "total": 23327
+    },
+    "F_other": {
+      "positive": 770,
+      "negative": 770,
+      "background": 1129,
+      "total": 2669
+    },
+    "N_ZLMS": {
+      "positive": 457,
+      "negative": 457,
+      "background": 791,
+      "total": 1705
+    },
+    "N_other": {
+      "positive": 7093,
+      "negative": 7093,
+      "background": 11228,
+      "total": 25414
+    }
+  },
+  "by_match_level": {
+    "1": 15857,
+    "2": 1406,
+    "3": 111,
+    "4": 82,
+    "5": 249
+  },
+  "by_match_level_and_source": {
+    "1": {
+      "cut": 1068,
+      "quarry": 76,
+      "random": 13732,
+      "rock": 963,
+      "spoil": 18
+    },
+    "2": {
+      "random": 1406
+    },
+    "3": {
+      "random": 111
+    },
+    "4": {
+      "random": 82
+    },
+    "5": {
+      "random": 249
+    }
+  },
+  "test_sets": {
+    "a_flysch_folds_pooled": {
+      "positive": 10155,
+      "negative": 10155,
+      "sheets": 284
+    },
+    "b_test": {
+      "positive": 7863,
+      "negative": 7863,
+      "sheets": 465
+    },
+    "b_train": {
+      "positive": 9842,
+      "negative": 9842,
+      "sheets": 281
+    }
+  },
+  "pairs": {
+    "n": 17705,
+    "same_sheet": 15968,
+    "same_slope_bin": 17512,
+    "abs_slope_mean_diff_deg": {
+      "median": 0.5900506992896375,
+      "p90": 1.3923210014714456,
+      "max": 3.7961800819011415
+    }
+  },
+  "sheets_with_patches": 751,
+  "by_outer_fold": {
+    "0": {
+      "positive": 3332,
+      "negative": 3339,
+      "background": 3296,
+      "total": 9967
+    },
+    "1": {
+      "positive": 3693,
+      "negative": 3729,
+      "background": 4251,
+      "total": 11673
+    },
+    "2": {
+      "positive": 3694,
+      "negative": 3693,
+      "background": 3586,
+      "total": 10973
+    },
+    "3": {
+      "positive": 3519,
+      "negative": 3548,
+      "background": 3097,
+      "total": 10164
+    },
+    "4": {
+      "positive": 3467,
+      "negative": 3396,
+      "background": 3475,
+      "total": 10338
+    }
+  }
+}
