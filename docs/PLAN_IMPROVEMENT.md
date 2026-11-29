@@ -38,16 +38,16 @@ honest estimate of how much better, ready for the demo.
 - New data sources. The eight inputs in `docs/BRIEF.md` stay the only data; anything else needs Mark.
 - A different patch size or grid. The stage-2 lattice and the demo depend on 300 m windows on the 2 m grid.
 
-## 2. Decisions (defaults until Mark changes them)
+## 2. Decisions (confirmed by Mark on 2026-11-29)
 
-| # | Decision | Default |
+| # | Decision | Confirmed |
 | --- | --- | --- |
-| M1 | Target metric | Whole-sheet detection: precision at 50 % object recall (P@R50), the stage-2 metric. Guard: matched-pair ROC AUC must not fall below the replication recipe's on the same folds. |
+| M1 | Target metric | Whole-sheet detection: precision at 50 % object recall (P@R50), the stage-2 metric. Guard, checked on inner validation at the shortlist and the final choice: a configuration's mean matched-pair ROC AUC must be at least R0's minus 0.005 on the same folds and seeds. |
 | M2 | Compute budget | Three overnight runs (screening, confirmation, final), each capped at 8 h. A run that doesn't finish resumes the next night. |
 | M3 | Architecture scope | ResNet-18 and ResNet-34 (both torchvision ImageNet weights). Nothing larger in this phase. |
-| M4 | Final check | Once, on the 20 reserved stage-2 sheets, against the replication model, pre-registered before it runs. |
+| M4 | Final check | Once, on the 20 reserved stage-2 sheets, against the replication model, pre-registered before it runs. The demo uses the new model unless the check says "worse". |
 
-Ask Mark to confirm M1–M4 at the start. Record his answers in `docs/decisions/I-00.md`.
+Details, the reasons and two agent readings (R0's training rows, the shortlist) are in `docs/decisions/I-00.md`.
 
 ## 3. Rules (in addition to `docs/PLAN.md` §3)
 
@@ -109,11 +109,12 @@ Default list for Night 1. I-01 may adjust it, and it is frozen in the commit bef
 | W1 | S1 + weight decay 0.05 + dropout 0.3 before the head | regularisation |
 | A1 | S1 + translation jitter ±8 px and small per-channel noise, on top of D4 | augmentation |
 | A2 | W1 + A1 | combined |
-| B1 | the best-looking of S1/W1/A1 on ResNet-34 | capacity (scope M3) |
+| B1 | S1 on ResNet-34 (fixed in I-00) | capacity (scope M3) |
 | P1 | S1 with class-balanced sampling by stratum | the flysch of the Zlín region dominates D1 |
 
 Ranking rule (fixed in advance): the mean selection score over the screened folds. The shortlist is R0 plus the
-top 3. Ties within 0.005 go to the simpler configuration (fewer changes from R0).
+top 3 of the others that pass the M1 guard. Ties within 0.005 go to the simpler configuration (fewer changes from
+R0).
 
 ## 6. The three nights
 
