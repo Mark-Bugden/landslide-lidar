@@ -84,7 +84,7 @@ def sheet_sources(base: dict[str, Any], ip: ImprovePaths, sheets: pd.DataFrame,
     return out
 
 
-def build_samples_stage(base: dict, icfg: dict, ip: ImprovePaths, inputs: S.Inputs, sheet_fold: dict[str, int],
+def build_samples_stage(base: dict, icfg: dict, ip: ImprovePaths, inputs: S.Inputs, splits: dict[str, Any],
                         check_determinism: bool) -> tuple[pd.DataFrame, dict[str, Any]]:
     cfg_store = D.stored_config(base, icfg)
     half = int(base["patch"]["px"]) // 2
@@ -108,7 +108,8 @@ def build_samples_stage(base: dict, icfg: dict, ip: ImprovePaths, inputs: S.Inpu
         determinism = {"rebuilt": True, "samples_identical": True, "summary_identical": True}
         log.info("determinism: second build identical")
         del res2
-    samples = D.storage_order(res.samples, sheet_fold, icfg)
+    samples = D.storage_order(res.samples, splits, icfg)
+    sheet_fold = D.sheet_folds(splits)
     summary = {**res.summary, "checks": checks, "determinism": determinism,
                "storage_order": {str(k): int(v) for k, v in
                                  samples["sheet"].map(sheet_fold).value_counts().sort_index().items()}}
@@ -153,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
         samples = pd.read_parquet(samples_path)
         log.info("reusing %s (%d rows)", samples_path, len(samples))
     else:
-        samples, summary = build_samples_stage(base, icfg, ip, inputs, sheet_fold, args.check_determinism)
+        samples, summary = build_samples_stage(base, icfg, ip, inputs, splits, args.check_determinism)
         samples.to_parquet(samples_path, index=False)
         P.dump_json({"task": "I-02", "improve_config_hash": ihash, "base_config_hash": base_hash,
                      "splits_hash": splits["splits_hash"], "git_commit": commit, **summary}, samp_summary_path)

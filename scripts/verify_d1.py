@@ -42,7 +42,6 @@ def main(argv: list[str] | None = None) -> int:
     cfg_store = D.stored_config(base, icfg)
     d1 = ip.d1
     splits = json.loads(ip.splits_json.read_text(encoding="utf-8"))
-    sheet_fold = D.sheet_folds(splits)
     sheets = gpd.read_parquet(ip.base.sheets_parquet)
     samples = pd.read_parquet(d1 / "samples.parquet")
     info_path = d1 / P.BUILD_INFO_NAME
@@ -52,7 +51,7 @@ def main(argv: list[str] | None = None) -> int:
                                 susc_path=ip.base.susceptibility(s),
                                 grid=grid_of_sheet(sh.loc[s], float(base["dtm"]["cell_m"]), grid_origin(base)))
                for s in sorted(set(samples["sheet"]))}
-    checks = D.verify_d1(cfg_store, base, d1 / "patches.npy", d1 / "meta.csv", sheets, sources, sheet_fold,
+    checks = D.verify_d1(cfg_store, base, d1 / "patches.npy", d1 / "meta.csv", sheets, sources, splits,
                          samples=samples, build_info=info, n_check=args.n_check, full_hash=not args.no_full_hash)
     for c in checks:
         log.info(c.line())

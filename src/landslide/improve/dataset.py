@@ -239,19 +239,50 @@ def sample_rows(cfg: Mapping[str, Any], inputs: S.Inputs, *, slope_half_px: int 
     return S.SamplingResult(samples=samples, summary=summary, polygons=poly, positives=pos, candidates=cand, match=m)
 
 
-def storage_order(samples: pd.DataFrame, sheet_fold: Mapping[str, int], icfg: Mapping[str, Any]) -> pd.DataFrame:
-    """The samples in D1's storage order (`datasets.D1.order`), with `id` renumbered to the new row numbers."""
+def canonical_order(samples: pd.DataFrame) -> np.ndarray:
+    """Row indices that put samples in `sampling.assemble`'s order: pairs by pair_id (positive, then negative), then
+    the background by (sheet, row, col). Makes `storage_order` independent of the order it is given."""
+    pid = samples["pair_id"].to_numpy()
+    kind = np.where(pid < 0, 2, np.where(samples["label"].to_numpy() == 1, 0, 1))
+    pid = np.where(pid < 0, np.iinfo(np.int64).max, pid)
+    return np.lexsort((samples["col"].to_numpy(), samples["row"].to_numpy(), samples["sheet"].to_numpy(dtype=str),
+                       kind, pid))
+
+
+def inner_val_key(splits: Mapping[str, Any]) -> dict[str, int]:
+    """Block -> a bit mask of the runs whose inner validation holds it (runs in sorted name order)."""
+    runs = sorted(splits["inner_val"])
+    key: dict[str, int] = {b: 0 for b in splits["blocks"]}
+    for i, run in enumerate(runs):
+        for b in splits["inner_val"][run]:
+            key[b] |= 1 << i
+    return key
+
+
+def storage_order(samples: pd.DataFrame, splits: Mapping[str, Any], icfg: Mapping[str, Any]) -> pd.DataFrame:
+    """The samples in D1's storage order (`datasets.D1.order`), with `id` renumbered to the new row numbers.
+
+    Within each outer fold, rows are permuted at random, then stably grouped by `inner_val_key` of their block: each
+    run's inner-validation rows lie in a few contiguous stretches, which its training reads skip.
+    """
     o = icfg["datasets"]["D1"]["order"]
+    sheet_fold = sheet_folds(splits)
     fold = samples["sheet"].map(sheet_fold)
     if fold.isna().any():
         raise ValueError(f"samples on sheets without an outer fold: {sorted(set(samples.loc[fold.isna(), 'sheet']))[:5]}")
-    fold = fold.astype(np.int64).to_numpy()
+    key = samples["block"].map(inner_val_key(splits))
+    if key.isna().any():
+        raise ValueError("samples on blocks missing from splits.json")
+    base = canonical_order(samples)
+    fold = fold.astype(np.int64).to_numpy()[base]
+    key = key.astype(np.int64).to_numpy()[base]
     parts = []
     for k in np.unique(fold):
-        idx = np.flatnonzero(fold == k)                      # in the samples' (assemble) order
+        idx = np.flatnonzero(fold == k)                      # in the canonical (assemble) order
         rng = np.random.default_rng(np.random.SeedSequence([int(o["seed"]), int(o["stream"]), int(k)]))
-        parts.append(idx[rng.permutation(idx.size)])
-    out = samples.iloc[np.concatenate(parts)].reset_index(drop=True)
+        idx = idx[rng.permutation(idx.size)]
+        parts.append(idx[np.argsort(key[idx], kind="stable")])
+    out = samples.iloc[base[np.concatenate(parts)]].reset_index(drop=True)
     out["id"] = np.arange(len(out), dtype=np.int64)
     return out
 
@@ -360,7 +391,7 @@ def summarise_d1(meta: pd.DataFrame, cfg_store: Mapping[str, Any], sheet_fold: M
 
 
 def verify_d1(cfg_store: Mapping[str, Any], base: Mapping[str, Any], patches_path: Path, meta_path: Path,
-              sheets: pd.DataFrame, sources: Mapping[str, P.SheetSource], sheet_fold: Mapping[str, int], *,
+              sheets: pd.DataFrame, sources: Mapping[str, P.SheetSource], splits: Mapping[str, Any], *,
               samples: pd.DataFrame | None = None, build_info: Mapping[str, Any] | None = None,
               n_check: int = 200, full_hash: bool = True, chunk: int = 128) -> list[P.Check]:
     """The replication's dataset checks (P1-10), generalised to D1, plus D1's own. Returns one `Check` per item and
@@ -492,16 +523,21 @@ def verify_d1(cfg_store: Mapping[str, Any], base: Mapping[str, Any], patches_pat
         run("meta_vs_samples", vs_samples)
 
     def folds() -> str:
-        f = meta["sheet"].map(sheet_fold)
+        f = meta["sheet"].map(sheet_folds(splits))
         if f.isna().any():
             raise AssertionError("a row on a sheet without an outer fold (a reserved or non-stage-1 sheet)")
         f = f.astype(np.int64).to_numpy()
         if (np.diff(f) < 0).any():
             raise AssertionError("rows are not sorted by outer fold")
+        key = meta["block"].map(inner_val_key(splits)).astype(np.int64).to_numpy()
+        same = f[1:] == f[:-1]
+        if (np.diff(key)[same] < 0).any():
+            raise AssertionError("rows are not grouped by inner-validation key within a fold")
         reserved = set(sheets.loc[sheets["is_stage2"].astype(bool), "sheet"])
         if reserved & set(meta["sheet"]):
             raise AssertionError("a row on a reserved sheet")
-        return "rows sorted by outer fold, " + ", ".join(f"fold {k}: {int((f == k).sum()):,}" for k in np.unique(f))
+        return ("rows sorted by outer fold, then by inner-validation key; "
+                + ", ".join(f"fold {k}: {int((f == k).sum()):,}" for k in np.unique(f)))
 
     run("storage_order", folds)
 

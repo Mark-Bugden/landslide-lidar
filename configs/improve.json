@@ -75,7 +75,7 @@
       "order": {
         "seed": 2911,
         "stream": 4,
-        "rule": "Rows are stored sorted by outer fold, and within a fold in the order default_rng(SeedSequence([seed, stream, fold])).permutation gives to the fold's rows (taken in the replication's assemble order). A run then reads only its own folds, and a run of consecutive rows is a random sample of its fold. id = row number."
+        "rule": "Rows are stored sorted by outer fold. Within a fold, the rows (taken in the replication's assemble order) are permuted with default_rng(SeedSequence([seed, stream, fold])), then stably grouped by their block's inner-validation key (a bit per run, runs in sorted name order). A run then reads only its own folds and skips its inner-validation rows, which lie in a few contiguous stretches; consecutive rows are a random sample of their group. id = row number."
       }
     }
   },
