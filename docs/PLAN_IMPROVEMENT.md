@@ -164,6 +164,9 @@ Ask Mark about M1–M4 (§2) and the §5 list. Record the answers. Nothing else 
   per seed.
 - Verify D1 like the replication dataset (`scripts/verify_dataset.py`, generalised): no NaN, alignment, patch rule.
 - CPU builds run by the agent (about 1 h). If any read of `data/cache/` is denied, stop and tell Mark.
+- **As built (I-02):** 53,115 patches (17,705 positives, as many matched negatives and background) at 166 px,
+  20.5 GB, stored by outer fold and grouped by inner-validation runs; `scripts/build_d1.py`, `scripts/verify_d1.py`,
+  `scripts/bench_d1_stream.py`; choices in `docs/decisions/I-02.md`.
 
 ### I-03 · Training upgrades · M
 - Behind config switches: quarter-epoch evaluation and logging, step-based schedule and patience, head dropout,

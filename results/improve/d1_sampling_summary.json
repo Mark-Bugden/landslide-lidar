@@ -1,0 +1,408 @@
+{
+  "task": "I-02",
+  "improve_config_hash": "ca7c08f57b781fb4fc1eb52a0dc86838c4f3b18dc8fe46dfc30048c609135e36",
+  "base_config_hash": "1ae1a9b787d8cb2567c265ae8812d28dc913c80c888edfc8103740f55d895adb",
+  "splits_hash": "0e1f5464c4ee58a513685cda0ec7e59d0aad70eb364f977a626b581401738ae7",
+  "git_commit": "72ddb51e124e94d264bd6f961e297435eb322700",
+  "positives": {
+    "eligible_stage1_polygons": 14617,
+    "infeasible_polygons": 963,
+    "feasible_polygons": 13654,
+    "polygons_by_k_target": {
+      "1": 11137,
+      "2": 851,
+      "3": 1666
+    },
+    "polygons_by_k": {
+      "1": 11153,
+      "2": 846,
+      "3": 1655
+    },
+    "polygons_with_k_reduced_for_room": 24,
+    "feasible_points": 17810,
+    "pools": {},
+    "selected_polygons": 13654,
+    "selected_sheets": 746,
+    "selected_points": 17810,
+    "validity_dropped": 105,
+    "validity_dropped_whole_polygons": 62,
+    "kept": 17705,
+    "matched": 17705,
+    "unmatched": 0,
+    "by_stratum": {
+      "F_ZLMS": {
+        "selected": 9415,
+        "validity_dropped": 30,
+        "kept": 9385,
+        "matched": 9385,
+        "unmatched": 0
+      },
+      "F_other": {
+        "selected": 771,
+        "validity_dropped": 1,
+        "kept": 770,
+        "matched": 770,
+        "unmatched": 0
+      },
+      "N_ZLMS": {
+        "selected": 492,
+        "validity_dropped": 35,
+        "kept": 457,
+        "matched": 457,
+        "unmatched": 0
+      },
+      "N_other": {
+        "selected": 7132,
+        "validity_dropped": 39,
+        "kept": 7093,
+        "matched": 7093,
+        "unmatched": 0
+      }
+    }
+  },
+  "candidates": {
+    "random_steps": {
+      "clear_of_stage2": 3156166,
+      "far_from_register": 2317611,
+      "far_from_zabaged_landslide": 2316863,
+      "in_grid": 5649380,
+      "in_sheet": 3168037,
+      "points": 5716455,
+      "valid": 3036049
+    },
+    "lookalike_steps": {
+      "cut:candidates": 19202,
+      "cut:clear_of_stage2": 97684,
+      "cut:far_from_register": 78266,
+      "cut:far_from_zabaged_landslide": 78264,
+      "cut:in_grid": 117251,
+      "cut:in_sheet": 98062,
+      "cut:points": 117251,
+      "cut:steep": 19584,
+      "cut:valid": 97564,
+      "quarry:candidates": 210,
+      "quarry:clear_of_stage2": 6854412,
+      "quarry:far_from_register": 5335818,
+      "quarry:far_from_zabaged_landslide": 5335818,
+      "quarry:features": 124,
+      "quarry:features_with_candidates": 105,
+      "quarry:in_grid": 10104377,
+      "quarry:in_sheet": 6854866,
+      "quarry:points": 10104377,
+      "quarry:valid": 6854412,
+      "rock:candidates": 11170,
+      "rock:clear_of_stage2": 5936564,
+      "rock:far_from_register": 3461017,
+      "rock:far_from_zabaged_landslide": 3444722,
+      "rock:features": 9281,
+      "rock:features_with_candidates": 5592,
+      "rock:in_grid": 7290217,
+      "rock:in_sheet": 5964836,
+      "rock:points": 7290217,
+      "rock:valid": 5844582,
+      "spoil:candidates": 52,
+      "spoil:clear_of_stage2": 827877,
+      "spoil:far_from_register": 789917,
+      "spoil:far_from_zabaged_landslide": 789917,
+      "spoil:features": 34,
+      "spoil:features_with_candidates": 26,
+      "spoil:in_grid": 1307681,
+      "spoil:in_sheet": 827877,
+      "spoil:points": 1307681,
+      "spoil:valid": 827877
+    },
+    "lookalike_sources": {
+      "quarry": {
+        "features": 149,
+        "polygonal": 149,
+        "point": 0,
+        "other_geometry": 0,
+        "in_stage1_sheets": 124
+      },
+      "spoil": {
+        "features": 46,
+        "polygonal": 46,
+        "point": 0,
+        "other_geometry": 0,
+        "in_stage1_sheets": 34
+      },
+      "rock": {
+        "features": 10500,
+        "polygonal": 10500,
+        "point": 0,
+        "other_geometry": 0,
+        "in_stage1_sheets": 9281
+      },
+      "road": {
+        "features": 9323
+      },
+      "railway": {
+        "features": 1303
+      },
+      "cut_points": 165867,
+      "cut_points_in_stage1_sheets": 117251
+    },
+    "by_source": {
+      "cut": 19202,
+      "quarry": 210,
+      "random": 2316863,
+      "rock": 11170,
+      "spoil": 52
+    },
+    "by_stratum": {
+      "F_ZLMS": 657807,
+      "F_other": 144090,
+      "N_ZLMS": 101093,
+      "N_other": 1444507
+    }
+  },
+  "matching": {
+    "lookalike_quota": 2125,
+    "lookalike_matched": 2125,
+    "lookalike_matched_by_type": {
+      "cut": 1068,
+      "quarry": 76,
+      "rock": 963,
+      "spoil": 18
+    },
+    "by_level": {
+      "1": 15857,
+      "2": 1406,
+      "3": 111,
+      "4": 82,
+      "5": 249
+    },
+    "by_source": {
+      "cut": 1068,
+      "quarry": 76,
+      "random": 15580,
+      "rock": 963,
+      "spoil": 18
+    },
+    "by_level_and_source": {
+      "1": {
+        "cut": 1068,
+        "quarry": 76,
+        "random": 13732,
+        "rock": 963,
+        "spoil": 18
+      },
+      "2": {
+        "random": 1406
+      },
+      "3": {
+        "random": 111
+      },
+      "4": {
+        "random": 82
+      },
+      "5": {
+        "random": 249
+      }
+    },
+    "unmatched_positives": 0
+  },
+  "background": {
+    "n": 17705,
+    "target": 17705,
+    "available_random_candidates": 2063386
+  },
+  "samples": {
+    "n": 53115,
+    "by_label": {
+      "0": 35410,
+      "1": 17705
+    },
+    "by_source": {
+      "background": 17705,
+      "cut": 1068,
+      "positive": 17705,
+      "quarry": 76,
+      "random": 15580,
+      "rock": 963,
+      "spoil": 18
+    },
+    "by_stratum": {
+      "F_ZLMS": {
+        "positive": 9385,
+        "negative": 9385,
+        "background": 4557
+      },
+      "F_other": {
+        "positive": 770,
+        "negative": 770,
+        "background": 1129
+      },
+      "N_ZLMS": {
+        "positive": 457,
+        "negative": 457,
+        "background": 791
+      },
+      "N_other": {
+        "positive": 7093,
+        "negative": 7093,
+        "background": 11228
+      }
+    },
+    "by_fold": {
+      "-1": {
+        "positive": 7550,
+        "negative": 7550,
+        "background": 12019
+      },
+      "0": {
+        "positive": 1963,
+        "negative": 1943,
+        "background": 910
+      },
+      "1": {
+        "positive": 2130,
+        "negative": 2132,
+        "background": 1173
+      },
+      "2": {
+        "positive": 2143,
+        "negative": 2151,
+        "background": 1279
+      },
+      "3": {
+        "positive": 2078,
+        "negative": 2102,
+        "background": 1311
+      },
+      "4": {
+        "positive": 1841,
+        "negative": 1827,
+        "background": 1013
+      }
+    },
+    "by_group_b": {
+      "test": {
+        "positive": 7863,
+        "negative": 7863,
+        "background": 12357
+      },
+      "train": {
+        "positive": 9842,
+        "negative": 9842,
+        "background": 5348
+      }
+    },
+    "by_kraj": {
+      "Hlavní město Praha": {
+        "positive": 4,
+        "negative": 4,
+        "background": 42
+      },
+      "Jihomoravský": {
+        "positive": 1806,
+        "negative": 1853,
+        "background": 4740
+      },
+      "Karlovarský": {
+        "positive": 226,
+        "negative": 235,
+        "background": 231
+      },
+      "Královéhradecký": {
+        "positive": 1218,
+        "negative": 1244,
+        "background": 1506
+      },
+      "Liberecký": {
+        "positive": 672,
+        "negative": 675,
+        "background": 733
+      },
+      "Moravskoslezský": {
+        "positive": 2340,
+        "negative": 2368,
+        "background": 2066
+      },
+      "Olomoucký": {
+        "positive": 253,
+        "negative": 268,
+        "background": 746
+      },
+      "Pardubický": {
+        "positive": 459,
+        "negative": 442,
+        "background": 898
+      },
+      "Plzeňský": {
+        "positive": 3,
+        "negative": 3,
+        "background": 29
+      },
+      "Středočeský": {
+        "positive": 501,
+        "negative": 429,
+        "background": 857
+      },
+      "Vysočina": {
+        "positive": 75,
+        "negative": 75,
+        "background": 285
+      },
+      "Zlínský": {
+        "positive": 7502,
+        "negative": 7474,
+        "background": 3282
+      },
+      "Ústecký": {
+        "positive": 2646,
+        "negative": 2635,
+        "background": 2290
+      }
+    },
+    "by_flysch": {
+      "False": {
+        "positive": 7550,
+        "negative": 7550,
+        "background": 12019
+      },
+      "True": {
+        "positive": 10155,
+        "negative": 10155,
+        "background": 5686
+      }
+    },
+    "sheets_with_samples": 751
+  },
+  "selection": {
+    "rule": "all",
+    "slope_window_px": 150,
+    "patch_px": 166,
+    "background_rule": "positives"
+  },
+  "checks": {
+    "n_pairs": 17705,
+    "match_levels": {
+      "1": 15857,
+      "2": 1406,
+      "3": 111,
+      "4": 82,
+      "5": 249
+    },
+    "min_negative_spacing_m": 150.0,
+    "min_negative_distance_to_register_m": 150.00033834318825,
+    "min_negative_distance_to_zabaged_landslide_m": 151.13007615008948,
+    "min_square_distance_to_stage2_m": 150.0766393315412,
+    "min_point_spacing_within_polygon_m": 100.0,
+    "max_slope_mean_diff_deg": 1.4672707493446069e-12,
+    "slope_bin_flips_vs_per_patch": 0,
+    "windows_rechecked": 53115
+  },
+  "determinism": {
+    "rebuilt": true,
+    "samples_identical": true,
+    "summary_identical": true
+  },
+  "storage_order": {
+    "0": 9967,
+    "1": 11673,
+    "2": 10973,
+    "3": 10164,
+    "4": 10338
+  }
+}

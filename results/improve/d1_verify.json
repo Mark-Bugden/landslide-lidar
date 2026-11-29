@@ -1,0 +1,58 @@
+{
+  "task": "I-02",
+  "improve_config_hash": "ca7c08f57b781fb4fc1eb52a0dc86838c4f3b18dc8fe46dfc30048c609135e36",
+  "build_improve_config_hash": "ca7c08f57b781fb4fc1eb52a0dc86838c4f3b18dc8fe46dfc30048c609135e36",
+  "passed": true,
+  "checks": [
+    {
+      "name": "files",
+      "ok": true,
+      "detail": "patches.npy, meta.csv (53,115 rows)"
+    },
+    {
+      "name": "shape_dtype_size",
+      "ok": true,
+      "detail": "(53115, 7, 166, 166) float16, 19.08 GiB"
+    },
+    {
+      "name": "values",
+      "ok": true,
+      "detail": "every value finite, max |value| 122.2; slope [0, 87.7], svf [0.00159, 1]"
+    },
+    {
+      "name": "meta",
+      "ok": true,
+      "detail": "34 columns, ids = row numbers, labels and sources consistent"
+    },
+    {
+      "name": "pairs",
+      "ok": true,
+      "detail": "17,705 pairs, same stratum, bin rule per level; 17,705 background patches"
+    },
+    {
+      "name": "meta_vs_samples",
+      "ok": true,
+      "detail": "every sample column equals samples.parquet, row by row"
+    },
+    {
+      "name": "storage_order",
+      "ok": true,
+      "detail": "rows sorted by outer fold, then by inner-validation key; fold 0: 9,967, fold 1: 11,673, fold 2: 10,973, fold 3: 10,164, fold 4: 10,338"
+    },
+    {
+      "name": "patch_rule",
+      "ok": true,
+      "detail": "53,115 stored 332 m squares inside their stage-1 sheet; nearest reserved sheet 150.1 m (> 150)"
+    },
+    {
+      "name": "alignment_and_crop",
+      "ok": true,
+      "detail": "202 seeded rows: stored patches bit-identical, statistics within 1.1e-12, centre crop = 150 px patch within 1.5e-12"
+    },
+    {
+      "name": "build_info",
+      "ok": true,
+      "detail": "meta.csv and patches.npy sha256 as recorded"
+    }
+  ]
+}
