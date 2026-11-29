@@ -191,6 +191,9 @@ a sheet bootstrap. Unit tests on toy rasters, as in P1-12.
 `winawake`, the resume and cap logic): preflight under 60 s, offline after preflight, keep-awake, resumable, an 8 h
 cap, logs, and `results/improve/night<n>_summary.json`. `--smoke` writes only under `data/improve/smoke/`. Night 3
 refuses to run without the final pre-registration commit (as the replication runner refuses without the freeze).
+- **As built (I-05):** `landslide.improve.runner` and `landslide.improve.preflight`. Night 2 scores each fold's dev
+  sheets once that fold's units are done; Night 3 scores the reserved sheets and evaluates nothing (I-09 does, by the
+  pre-registered rule); Night 3's smoke scores a dev sheet instead. Choices in `docs/decisions/I-05.md`.
 
 ### I-06 · Smoke test and the Night 1 freeze · S
 Smoke-test every night's command on a tiny subset, measure speeds, replace the §6 estimates, freeze the screening

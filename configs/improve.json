@@ -10,7 +10,9 @@
     "docs/decisions/I-00.md",
     "docs/decisions/I-01.md",
     "docs/decisions/I-02.md",
-    "docs/decisions/I-03.md"
+    "docs/decisions/I-03.md",
+    "docs/decisions/I-04.md",
+    "docs/decisions/I-05.md"
   ],
   "paths": {
     "data_dir": "data/improve",
@@ -18,7 +20,9 @@
     "results_dir": "results/improve",
     "figures_dir": "figures/improve",
     "splits": "data/improve/splits.json",
-    "shortlist": "results/improve/shortlist.json"
+    "shortlist": "results/improve/shortlist.json",
+    "selection": "results/improve/selection.json",
+    "final_preregistration": "docs/IMPROVEMENT_FINAL_CHECK.md"
   },
   "splits": {
     "note": "Built by scripts/build_improve_splits.py from the replication's stage-1 sheets and 15 km blocks (data/derived/sheets.parquet), which are not changed. The 20 reserved sheets stay outside every split.",
@@ -345,6 +349,36 @@
   "runner": {
     "wall_clock_h": 8.0,
     "eval_reserve_min": 15,
-    "resume": "A night that doesn't finish continues when its command is run again; finished units are skipped."
+    "resume": "A night that doesn't finish continues when its command is run again; finished units are skipped, failed or interrupted units are trained again from scratch, finished dev-sheet and reserved-sheet scores are kept.",
+    "order": "Outer fold, then configuration (list order), then seed. Night 2 scores a fold's dev sheets with each configuration's models of that fold as soon as the fold's units are done; Night 3 scores the 20 reserved sheets after its 3 units.",
+    "cap": "From start + wall_clock_h - eval_reserve_min no unit or sheet starts and a running unit stops at its next check (interrupted.json); the next invocation continues.",
+    "summary": "results/improve/night<n>_summary.json (data/improve/smoke/results/ in smoke mode): durations, no timestamps; the log file holds the times.",
+    "gates": "Every night: configs/improve.sha256 equals the config's hash and both are committed (the Night 1 freeze, I-06), and results/improve/regression_r0.json passed (GI-1). Night 2: paths.shortlist committed. Night 3: paths.selection and paths.final_preregistration committed, and the chosen configuration is not R0. --smoke turns the commit gates into warnings and needs no shortlist or selection."
+  },
+  "smoke": {
+    "note": "--smoke proves a night's command end to end on a small subset; everything goes under paths.smoke_dir, and smoke metrics are never used to choose anything. The reserved sheets are never scored in a smoke test: Night 3's smoke scores a dev sheet in their place.",
+    "seed": 2911,
+    "stream": 5,
+    "d1_chunk_frac": 0.05,
+    "d1_rule": "D1 rows in a seeded share of the storage chunks (loader.chunk_rows rows each): round(d1_chunk_frac x n_chunks) chunks drawn without replacement with default_rng(SeedSequence([seed, stream])). Whole chunks keep the streaming reads representative.",
+    "d0_rule": "The replication's smoke subset (landslide.runner.smoke_subset: smoke.patch_frac of the pair_ids plus the same share of the background, replication seed, stream smoke_subset).",
+    "check_limit": 2,
+    "outer_folds": [
+      0
+    ],
+    "seeds": [
+      0
+    ],
+    "configurations": {
+      "1": "all",
+      "2": [
+        "R0",
+        "S1"
+      ],
+      "3": [
+        "S1"
+      ]
+    },
+    "dev_sheets": 1
   }
 }
