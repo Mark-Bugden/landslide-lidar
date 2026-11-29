@@ -178,6 +178,9 @@ Ask Mark about M1–M4 (§2) and the §5 list. Record the answers. Nothing else 
 ### I-04 · Dev-sheet detection · S
 Score arbitrary sheets with the stage-2 code (lattice, TTA, seed ensemble, NMS, matching, P@R50) and pool them, with
 a sheet bootstrap. Unit tests on toy rasters, as in P1-12.
+- **As built (I-04):** `landslide.improve.detect`: `score_sheets` (Night 2; no metric), `evaluate` and `difference`
+  (I-08, after the freeze); reserved sheets refused unless Night 3 asks. The 15 dev sheets hold 109,567 windows.
+  Choices in `docs/decisions/I-04.md`.
 
 ### I-05 · Night runner · M
 `scripts/run_improve.py --night {1,2,3}`, built on the replication runner's parts (`landslide.preflight`,
