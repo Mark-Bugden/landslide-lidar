@@ -8,7 +8,9 @@
   },
   "decisions": [
     "docs/decisions/I-00.md",
-    "docs/decisions/I-01.md"
+    "docs/decisions/I-01.md",
+    "docs/decisions/I-02.md",
+    "docs/decisions/I-03.md"
   ],
   "paths": {
     "data_dir": "data/improve",
@@ -85,6 +87,29 @@
     "prefetch_batches": 8,
     "rule": "Streaming from the D1 memmap (landslide.improve.stream). An epoch's rows (each training row once, or the stratum_sqrt draw) are grouped by storage chunk (row // chunk_rows); the distinct chunks go in random order, buffer_chunks at a time, and the rows of each group are shuffled. The sequence is then cut into batches (drop_last). A background thread reads whole chunks (contiguous) and assembles the batches in order; no worker processes. The order is drawn on the CPU from the unit's seed, so the batches never depend on thread timing.",
     "note": "chunk_rows and buffer_chunks change the order, so they are part of the recipe; prefetch_batches only changes speed. D0 (R0) keeps the replication's GPU-resident data path."
+  },
+  "weights": {
+    "note": "torchvision ImageNet weights (IMAGENET1K_V1), cached under data/cache/torch (TORCH_HOME). resnet18 is the replication's file (sources.weights of the base config); resnet34 was approved by Mark on 2026-11-29 (I-00 M3) and fetched by scripts/fetch_weights_improve.py (I-03).",
+    "resnet18": {
+      "file": "resnet18-f37072fd.pth",
+      "sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec"
+    },
+    "resnet34": {
+      "file": "resnet34-b627a593.pth",
+      "sha256": "b627a593bcbe140c234610266fe4f8ae95ea42fc881d091c9b6052e6b1d0590f"
+    }
+  },
+  "training": {
+    "note": "Random numbers of training (landslide.improve.train). python, numpy and torch are seeded with the unit's seed, as in the replication: the head's initialisation and dropout use torch's global generators. D0 (R0) draws its order and D4 indices from default_rng(seed), as the replication. D1 draws each from its own stream, default_rng(SeedSequence([seed, stream])): order (the epoch's rows and their read-local order), d4 (one index per sample), shift (one (dy, dx) per sample when translate_px > 0) and noise (a torch generator on the device seeded from the stream). Configurations with the same seed therefore see the same batches and D4 transforms unless their recipes change that step.",
+    "streams": {
+      "order": 1,
+      "d4": 2,
+      "shift": 3,
+      "noise": 4
+    },
+    "crop": "The model sees float16 crops in physical units: the stored window at offset centre + shift, detr re-planed over it in float64 (landslide.improve.crops.t_crop), cast to float16. D0 rows (stored at 150 px) are used unchanged.",
+    "normalisation": "Per-channel mean and std (ddof 0, float64) over the run's training rows as the model sees them: D0's rows (the replication's rule) or D1's centre crops. Shared by every configuration of a run (same rows).",
+    "tta_chunk": "batch_size samples per forward chunk (8 x batch_size images), as the replication."
   },
   "recipe_R0": {
     "note": "The replication recipe, as its stage-2 unit trained (matched pairs plus background). Each value equals the frozen replication config (tests/test_improve_config.py).",
@@ -309,6 +334,13 @@
     "comparison": "P@R50 on the 20 reserved sheets against the replication model's (0.581), paired sheet bootstrap (eval.bootstrap)",
     "words": "'improved', 'no clear change' and 'worse', defined in the final pre-registration (I-08) before Night 3",
     "demo_rule": "The demo uses the new model unless the check says 'worse' (I-00 M4)."
+  },
+  "regression": {
+    "note": "GI-1 (I-03): with R0's recipe on D0, the improvement trainer must reproduce a replication unit bit for bit, with quarter-epoch logging on. scripts/regress_r0.py trains it into data/improve/regression/ and writes results/improve/regression_r0.json.",
+    "run": "a_f0",
+    "seed": 0,
+    "reference_dir": "data/runs/a_f0_s0",
+    "compare": "history.csv (every column but seconds, exact floats), preds_val.csv and preds_test.csv (bytes), norm.json (mean and std), best.pt (every tensor of the state dict, and the kept epoch and its AUC), done.json (best epoch and AUC, epochs run, stop reason, row counts)"
   },
   "runner": {
     "wall_clock_h": 8.0,
