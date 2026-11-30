@@ -349,7 +349,7 @@
   "runner": {
     "wall_clock_h": 8.0,
     "eval_reserve_min": 15,
-    "resume": "A night that doesn't finish continues when its command is run again; finished units are skipped, failed or interrupted units are trained again from scratch, finished dev-sheet and reserved-sheet scores are kept.",
+    "resume": "A night that doesn't finish continues when its command is run again; finished units are skipped, failed or interrupted units are trained again from scratch, finished dev-sheet and reserved-sheet scores are kept. A finished unit that lacks the night's outer-test predictions (Night 2's seed-0 units of folds 0 and 1 were trained by Night 1, without them) gets them from its kept weights (best.pt, norm.json), which is what training would have written (I-06).",
     "order": "Outer fold, then configuration (list order), then seed. Night 2 scores a fold's dev sheets with each configuration's models of that fold as soon as the fold's units are done; Night 3 scores the 20 reserved sheets after its 3 units.",
     "cap": "From start + wall_clock_h - eval_reserve_min no unit or sheet starts and a running unit stops at its next check (interrupted.json); the next invocation continues.",
     "summary": "results/improve/night<n>_summary.json (data/improve/smoke/results/ in smoke mode): durations, no timestamps; the log file holds the times.",
@@ -366,9 +366,21 @@
     "outer_folds": [
       0
     ],
-    "seeds": [
-      0
-    ],
+    "seeds_note": "Each night's own seeds (I-06): Night 2's smoke then reuses Night 1's seed-0 units (adding their outer-test predictions from the kept weights), trains seed 1 with outer-test predictions and scores its dev sheet with a 2-seed ensemble, as the real Night 2 does; Night 3's smoke scores with a 3-seed ensemble.",
+    "seeds": {
+      "1": [
+        0
+      ],
+      "2": [
+        0,
+        1
+      ],
+      "3": [
+        0,
+        1,
+        2
+      ]
+    },
     "configurations": {
       "1": "all",
       "2": [

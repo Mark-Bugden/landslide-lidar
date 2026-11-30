@@ -323,6 +323,36 @@ def test_test_predictions_are_written_not_scored(world, cfgs, weights, tmp_path)
     assert spec_for("S1", world, icfg, run="final", with_test=True).tests == {}
 
 
+@pytest.mark.parametrize("name", ["R0", "W1"])  # D0 training on D1 crops; head dropout (the reload has no hook)
+def test_test_predictions_added_later_equal_those_of_training(name, world, cfgs, weights, tmp_path):
+    icfg, base = cfgs
+    with_t = spec_for(name, world, icfg, with_test=True)
+    train(with_t, cfgs, tmp_path / "a", weights, check_limit=2)
+    train(spec_for(name, world, icfg), cfgs, tmp_path / "b", weights, check_limit=2)  # as Night 1 trains it
+    done = (tmp_path / "b" / "done.json").read_bytes()
+    assert not (tmp_path / "b" / "preds_test.csv").exists()
+    rec = T.add_test_predictions(with_t, icfg, base, tmp_path / "b", device=DEV, show_progress=False)
+    assert (tmp_path / "b" / "preds_test.csv").read_bytes() == (tmp_path / "a" / "preds_test.csv").read_bytes()
+    assert rec["n_test"] == {"test": len(with_t.tests["test"])} and rec["unit"] == with_t.unit
+    assert (tmp_path / "b" / "done.json").read_bytes() == done  # never changed
+    assert json.loads((tmp_path / "b" / "tests_added.json").read_text(encoding="utf-8"))["n_test"] == rec["n_test"]
+
+
+def test_test_predictions_refuse_another_unit(world, cfgs, weights, tmp_path):
+    icfg, base = cfgs
+    train(spec_for("S1", world, icfg), cfgs, tmp_path / "u", weights, check_limit=1)
+    with pytest.raises(ValueError, match="does not describe"):  # another unit's rows
+        T.add_test_predictions(spec_for("S1", world, icfg, run="outer_1", with_test=True), icfg, base,
+                               tmp_path / "u", device=DEV)
+    other = copy.deepcopy(icfg)
+    other["runner"]["wall_clock_h"] = 7.0  # another improve config hash
+    with pytest.raises(ValueError, match="improve_config_hash"):
+        T.add_test_predictions(spec_for("S1", world, other, with_test=True), other, base, tmp_path / "u", device=DEV)
+    with pytest.raises(ValueError, match="no test sets"):
+        T.add_test_predictions(spec_for("S1", world, icfg), icfg, base, tmp_path / "u", device=DEV)
+    assert not (tmp_path / "u" / "preds_test.csv").exists() and not (tmp_path / "u" / "tests_added.json").exists()
+
+
 def test_interrupt_and_rerun(world, cfgs, weights, tmp_path):
     icfg, _ = cfgs
     spec = spec_for("S1", world, icfg)

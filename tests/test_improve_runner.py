@@ -52,7 +52,7 @@ def test_night1_plan(ipaths):
     assert len(p.units()) == 18 and p.units()[:2] == [("R0", "outer_0", 0), ("D1", "outer_0", 0)]
     assert p.check_limit is None and p.gate_files == ()
     s = R.night_plan(ICFG, 1, True, ipaths, SPLITS)
-    assert s.runs == ("outer_0",) and s.check_limit == 2 and len(s.units()) == 9
+    assert s.runs == ("outer_0",) and s.check_limit == 2 and len(s.units()) == 9 and s.seeds == (0,)
 
 
 def test_night2_needs_a_valid_shortlist(ipaths):
@@ -71,6 +71,7 @@ def test_night2_needs_a_valid_shortlist(ipaths):
     assert len(p.units()) == 40 and p.gate_files == (path,)
     s = R.night_plan(ICFG, 2, True, ipaths, SPLITS)  # smoke: no shortlist file needed, one dev sheet
     assert s.configurations == ("R0", "S1") and s.dev_sheets == {"outer_0": ("D0-a",)}
+    assert s.seeds == (0, 1) and s.with_test  # seed 0 reuses Night 1's smoke units, seed 1 trains with test rows
 
 
 def test_night3_needs_selection_and_preregistration(ipaths):
@@ -88,7 +89,7 @@ def test_night3_needs_selection_and_preregistration(ipaths):
     assert p.configurations == ("A1",) and p.runs == ("final",) and p.seeds == (0, 1, 2)
     assert p.reserved_sheets == ("R-1", "R-2", "R-3") and not p.dev_sheets and p.gate_files == (sel, pre)
     s = R.night_plan(ICFG, 3, True, ipaths, SPLITS)  # smoke: a dev sheet stands in, never a reserved sheet
-    assert s.reserved_sheets == () and s.dev_sheets == {"final": ("D0-a",)}
+    assert s.reserved_sheets == () and s.dev_sheets == {"final": ("D0-a",)} and s.seeds == (0, 1, 2)
 
 
 def test_smoke_d1_rows_are_whole_chunks():
@@ -105,9 +106,9 @@ def test_smoke_d1_rows_are_whole_chunks():
 
 
 class FakeBackend(R.Backend):
-    def __init__(self, ihash, fail=(), interrupt=()):
+    def __init__(self, ihash, fail=(), interrupt=(), fail_tests=()):
         super().__init__()
-        self.ihash, self.fail, self.interrupt = ihash, set(fail), set(interrupt)
+        self.ihash, self.fail, self.interrupt, self.fail_tests = ihash, set(fail), set(interrupt), set(fail_tests)
         self.calls: list = []
 
     def load(self, icfg, ipaths, needs_d0):
@@ -129,8 +130,18 @@ class FakeBackend(R.Backend):
             return {"status": "interrupted", "checks_completed": 1}
         done = {"improve_config_hash": self.ihash, "best_selection_score": 0.8, "seconds": 1.0,
                 "train_rows_per_s": 1000.0, "checks_run": 3}
+        if with_test:
+            (out_dir / "preds_test.csv").write_text("id,prob\n", encoding="utf-8")
         (out_dir / "done.json").write_text(json.dumps(done), encoding="utf-8")
         return {"status": "done", **done}
+
+    def add_tests(self, configuration, run, seed, icfg, base, ipaths, out_dir, *, keep, show_progress):
+        name = R.unit_name(configuration, run, seed)
+        self.calls.append(("add_tests", name))
+        if name in self.fail_tests:
+            raise RuntimeError("no tests")
+        (out_dir / "preds_test.csv").write_text("id,prob\n", encoding="utf-8")
+        return {"n_test": {"test": 5}, "from": "best.pt and norm.json", "seconds": 0.5}
 
     def load_models(self, run_dirs, icfg, base):
         self.calls.append(("models", tuple(d.name for d in run_dirs)))
@@ -207,6 +218,38 @@ def test_runner_never_overwrites_a_unit_of_another_config(ipaths):
     s = json.loads((ipaths.results / "night2_summary.json").read_text(encoding="utf-8"))
     assert s["missing_units"] == ["R0_outer_0_s0"] and "never overwritten" in s["units"]["R0_outer_0_s0"]["problem"]
     assert json.loads((d / "done.json").read_text(encoding="utf-8"))["improve_config_hash"] == "0" * 64
+
+
+def test_night2_adds_test_predictions_to_night1_units(ipaths):
+    n1 = R.NightPlan(night=1, smoke=False, configurations=("R0", "S1", "W1"), runs=("outer_0", "outer_1"), seeds=(0,),
+                     with_test=False)
+    make_runner(ipaths, n1, FakeBackend(improve_hash(ICFG))).run()
+    assert not list(ipaths.runs.glob("*/preds_test.csv"))
+    # Night 2 (shortlist R0, S1): the seed-0 units of folds 0 and 1 are Night 1's; one addition fails
+    be = FakeBackend(improve_hash(ICFG), fail_tests={"S1_outer_1_s0"})
+    make_runner(ipaths, night2_plan(ipaths), be).run()
+    assert [c[1] for c in be.calls if c[0] == "add_tests"] == ["R0_outer_0_s0", "S1_outer_0_s0", "R0_outer_1_s0",
+                                                                "S1_outer_1_s0"]
+    assert [c[1] for c in be.calls if c[0] == "train"] == ["R0_outer_0_s1", "S1_outer_0_s1", "R0_outer_1_s1",
+                                                            "S1_outer_1_s1"]
+    s = json.loads((ipaths.results / "night2_summary.json").read_text(encoding="utf-8"))
+    u = s["units"]["R0_outer_0_s0"]
+    assert u["status"] == R.SKIPPED and u["n_test"] == {"test": 5} and "best.pt" in u["test_predictions"]["added_from"]
+    assert s["missing_units"] == ["S1_outer_1_s0"] and "adding them failed" in s["units"]["S1_outer_1_s0"]["problem"]
+    assert s["scoring"]["dev"]["outer_1"]["not_ready"] == ["S1"]  # a unit without its predictions is not finished
+    # the next invocation adds the missing predictions only; units that have them are left alone
+    be2 = FakeBackend(improve_hash(ICFG))
+    make_runner(ipaths, night2_plan(ipaths), be2).run()
+    assert [c[1] for c in be2.calls if c[0] in ("add_tests", "train")] == ["S1_outer_1_s0"]
+    s = json.loads((ipaths.results / "night2_summary.json").read_text(encoding="utf-8"))
+    assert s["missing_units"] == [] and not any("problem" in v for v in s["units"].values())
+    # past the cap nothing is added; the unit counts as missing
+    (ipaths.runs / "R0_outer_0_s0" / "preds_test.csv").unlink()
+    t = [8 * 3600.0]
+    be3 = FakeBackend(improve_hash(ICFG))
+    make_runner(ipaths, night2_plan(ipaths), be3, clock=lambda: t[0]).run()
+    s = json.loads((ipaths.results / "night2_summary.json").read_text(encoding="utf-8"))
+    assert not [c for c in be3.calls if c[0] == "add_tests"] and "R0_outer_0_s0" in s["missing_units"]
 
 
 def test_wall_clock_cap(ipaths):
@@ -304,3 +347,21 @@ def test_real_backend_on_synthetic_data(tmp_path, monkeypatch):
     bad["runner"]["wall_clock_h"] = 7.0  # another improve config hash
     with pytest.raises(ValueError, match="trained under improve config"):
         be.load_models([ip.runs / "S1_outer_0_s0"], bad, base)
+
+    # Night 2 on the same runs: seed 0 is Night 1's (outer-test predictions added from the kept weights), seed 1
+    # trains with them
+    plan2 = R.NightPlan(night=2, smoke=False, configurations=("R0", "S1"), runs=("outer_0",), seeds=(0, 1),
+                        with_test=True, check_limit=1)
+    rn2 = R.Runner(icfg, base, ip, R.RunOptions(night=2, show_progress=False), be, plan2, deadline=dl,
+                   clock=lambda: 0.0)
+    assert rn2.run() == R.EXIT_OK
+    s = json.loads((ip.results / "night2_summary.json").read_text(encoding="utf-8"))
+    assert s["missing_units"] == [] and len(s["units"]) == 4
+    assert [s["units"][f"{c}_outer_0_s0"]["status"] for c in ("R0", "S1")] == [R.SKIPPED, R.SKIPPED]
+    from landslide.improve.units import protocol_rows
+
+    n_test = {"test": len(protocol_rows(d1[1], splits, "outer_0")[2])}
+    assert n_test["test"] > 0
+    assert s["units"]["S1_outer_0_s0"]["n_test"] == s["units"]["S1_outer_0_s1"]["n_test"] == n_test
+    assert all((ip.runs / name / "preds_test.csv").exists() for name in s["units"])
+    assert (ip.runs / "R0_outer_0_s0" / "tests_added.json").exists()

@@ -12,6 +12,8 @@ and rows) and writes:
   (`id`, `prob`, 8-view TTA). Test predictions are written, never scored (GI-3);
 - `done.json`, or `failed.json` / `interrupted.json`, as in `landslide.train`.
 
+`add_test_predictions` writes a finished unit's missing `preds_<name>.csv` later, from its kept weights (I-06).
+
 **The switches** (recipe keys, every one off in R0):
 - step-based schedule: linear warm-up over floor(warmup_epochs x steps/epoch) steps, cosine to 0 at the last step of
   max_epochs; early-stopping checks after global steps floor(j x check_every_epochs x steps/epoch), patience in
@@ -66,7 +68,8 @@ HISTORY_COLUMNS = ("check", "step", "epoch", "lr", "train_loss", "train_auc", "v
 LOG_COLUMNS = ("step", "epoch", "check", "lr", "train_loss", "train_auc", "val_loss", "val_auc", "matched_pair_auc",
                "background_auc", "selection_score", "train_seconds", "eval_seconds")
 STATUS_FILES = ("done.json", "failed.json", "interrupted.json")
-OUTPUT_FILES = ("history.csv", "inner_log.csv", "best.pt", "norm.json", "preds_val.csv", *STATUS_FILES)
+OUTPUT_FILES = ("history.csv", "inner_log.csv", "best.pt", "norm.json", "preds_val.csv", "tests_added.json",
+                *STATUS_FILES)
 SAMPLING = ("uniform", "stratum_sqrt")
 
 log = get_logger("improve.train")
@@ -596,14 +599,7 @@ def _train(spec: UnitSpec, icfg: Mapping[str, Any], base: Mapping[str, Any], out
         data_wait_s = source.wait_s
         source.release()
         del source, opt, ev
-        n_test = {}
-        for name, ps in spec.tests.items():
-            x = C.load_crops(ps.data, ps.rows, px, k_detr, dev)
-            p = tta_predict(model, x, batch_size=batch, norm=norm,
-                            progress_desc=name if show_progress else None).numpy()
-            del x
-            _write_csv(out_dir / f"preds_{name}.csv", pd.DataFrame({"id": ps.ids, "prob": p}))
-            n_test[name] = len(ps)
+        n_test = _predict_tests(model, spec, norm, out_dir, px, k_detr, dev, batch, show_progress)
         timing["predict_s"] = time.perf_counter() - tp
 
     commit, dirty = _git_state()
@@ -634,3 +630,58 @@ def _train(spec: UnitSpec, icfg: Mapping[str, Any], base: Mapping[str, Any], out
              best["check"], best["epoch"], best["val_auc"], best["selection_score"], done["seconds"],
              done["peak_gpu_mem_gb"])
     return {"status": "done", **done}
+
+
+def _predict_tests(model: torch.nn.Module, spec: UnitSpec, norm: Normaliser, out_dir: Path, px: int, k_detr: int,
+                   dev: torch.device, batch: int, show_progress: bool) -> dict[str, int]:
+    """`preds_<name>.csv` (id, prob: 8-view TTA of the centre crops) for each test set of `spec`. No metric."""
+    n_test = {}
+    for name, ps in spec.tests.items():
+        x = C.load_crops(ps.data, ps.rows, px, k_detr, dev)
+        p = tta_predict(model, x, batch_size=batch, norm=norm, progress_desc=name if show_progress else None).numpy()
+        del x
+        _write_csv(out_dir / f"preds_{name}.csv", pd.DataFrame({"id": ps.ids, "prob": p}))
+        n_test[name] = len(ps)
+    return n_test
+
+
+def add_test_predictions(spec: UnitSpec, icfg: Mapping[str, Any], base: Mapping[str, Any], out_dir: Path, *,
+                         device: str | torch.device | None = None, show_progress: bool = True) -> dict[str, Any]:
+    """Write a finished unit's missing test predictions from its kept weights (`best.pt`, `norm.json`).
+
+    `train_unit` predicts the test sets from the kept weights after training, so this writes what it would have
+    written had it been given them (I-06). Night 2 needs it: its seed-0 units of folds 0 and 1 are Night 1's, which
+    trained without outer-test rows. `done.json` is never changed; `tests_added.json` records the addition. Refuses
+    a unit of another improve config, or one whose rows differ from `spec`'s. Returns the record.
+    """
+    out_dir = Path(out_dir)
+    done = json.loads((out_dir / "done.json").read_text(encoding="utf-8"))
+    ihash = improve_hash(dict(icfg))
+    bad = [f"{k} {done.get(k)!r} != {v!r}" for k, v in (("improve_config_hash", ihash), ("unit", spec.unit),
+                                                       ("n_train", len(spec.train)), ("n_val", len(spec.val)))
+           if done.get(k) != v]
+    if bad:
+        raise ValueError(f"{out_dir.name}: done.json does not describe this unit ({'; '.join(bad)})")
+    if not spec.tests:
+        raise ValueError(f"{spec.unit}: no test sets to predict")
+    t0 = time.perf_counter()
+    px, names = int(base["patch"]["px"]), list(base["channels"])
+    dev = _resolve_device(device)
+    with deterministic_mode():
+        model, info = M.load(out_dir / "best.pt", base, icfg, map_location=dev)
+        if info.get("improve_config_hash") != ihash:
+            raise ValueError(f"{out_dir / 'best.pt'} was trained under improve config "
+                             f"{str(info.get('improve_config_hash'))[:12]}, not {ihash[:12]}")
+        norm = Normaliser.from_json(out_dir / "norm.json")
+        n_test = _predict_tests(model, spec, norm, out_dir, px, C.detr_index(names), dev,
+                                int(spec.recipe["batch_size"]), show_progress)
+    del model
+    if dev.type == "cuda":
+        torch.cuda.empty_cache()
+    commit, dirty = _git_state()
+    rec = {"unit": spec.unit, "improve_config_hash": ihash, "n_test": n_test, "from": "best.pt and norm.json",
+           "git_commit": commit, "git_dirty": dirty, "seconds": round(time.perf_counter() - t0, 2), "time": _now()}
+    _write_json(out_dir / "tests_added.json", rec)
+    log.info("%s: test predictions added from the kept weights (%s rows) in %.1f s", spec.unit,
+             ", ".join(f"{k} {v}" for k, v in n_test.items()), rec["seconds"])
+    return rec
