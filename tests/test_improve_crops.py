@@ -98,3 +98,11 @@ def test_load_crops_rejects_non_finite():
     x[2, 0, 10, 10] = np.nan
     with pytest.raises(ValueError, match="non-finite"):
         C.load_crops(x, np.arange(4), PX, K, "cpu")
+
+
+def test_load_crops_rejects_float16_overflow_after_cropping():
+    x = stored(4)
+    x[3, K] = -65000.0  # detr: one spike of +65000 in a flat -65000 window re-planes to about +130000 (> 65504)
+    x[3, K, S // 2, S // 2] = 65000.0
+    with pytest.raises(ValueError, match=r"overflow\) after cropping rows 2\.\.3"):  # checked chunk by chunk
+        C.load_crops(x, np.arange(4), PX, K, "cpu", chunk=2)

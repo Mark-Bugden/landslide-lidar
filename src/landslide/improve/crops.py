@@ -90,12 +90,16 @@ def load_crops(data: np.ndarray | Path | str, rows: np.ndarray, px: int, k_detr:
     off = (s - px) // 2
     out = torch.empty((len(rows), arr.shape[1], px, px), dtype=torch.float16, device=dev)
     order = np.argsort(rows, kind="stable")  # read in ascending row order, write back in the requested order
+    # Finiteness is checked chunk by chunk: torch.isfinite of the whole set would hold about 3.5 times its size on
+    # the device at once (10-12 GiB for an outer-test fold, I-06).
     for i in range(0, len(rows), chunk):
         sel = order[i:i + chunk]
         x = torch.from_numpy(np.ascontiguousarray(arr[rows[sel]], dtype=np.float16)).to(dev)
         if not torch.isfinite(x).all():
             raise ValueError(f"non-finite values in stored rows {rows[sel][0]}..{rows[sel][-1]}")
-        out[torch.from_numpy(sel).to(dev)] = t_crop(x, off, off, px, k_detr, torch.float16)
-    if not torch.isfinite(out).all():
-        raise ValueError("non-finite values (or float16 overflow) after cropping")
+        xc = t_crop(x, off, off, px, k_detr, torch.float16)
+        if not torch.isfinite(xc).all():
+            raise ValueError(f"non-finite values (or float16 overflow) after cropping rows {rows[sel][0]}.."
+                             f"{rows[sel][-1]}")
+        out[torch.from_numpy(sel).to(dev)] = xc
     return out
