@@ -95,7 +95,8 @@ Details, the reasons and two agent readings (R0's training rows, the shortlist) 
     fixed seed among sheets that have no stage-1 sheet of another fold within 300 m (so no training patch of that
     fold's model can overlap a window). Score them like stage 2 (`landslide.stage2`) and pool the 15 sheets for
     P@R50, with a sheet bootstrap.
-- **Seeds.** Screening: 1 seed. Confirmation: 2 seeds per fold. Final model: 3 seeds, ensembled as now.
+- **Seeds.** Screening: 1 seed. Confirmation: 2 seeds per fold (1 and 2, none shared with screening's seed 0, so
+  the shortlist is re-tested from scratch; Mark, I-06). Final model: 3 seeds, ensembled as now.
 - **Reference.** Configuration R0, the replication recipe, runs inside the same protocol, so every gain is measured
   against it on identical folds and data.
 
@@ -121,11 +122,11 @@ R0).
 
 ## 6. The three nights
 
-| Night | Runs | Estimated time [I] | Produces |
+| Night | Runs | Estimated time (I-06) [I] | Produces |
 | --- | --- | --- | --- |
-| 1 · Screening | the §5 list × outer folds 0 and 1 × seed 0 (≈ 18 trainings) | 3–5 h | inner metrics only |
-| 2 · Confirmation | shortlist (R0 + 3) × 5 outer folds × 2 seeds (40 trainings) + dev-sheet scoring | 6–8 h; may spill into a second night | inner metrics; outer predictions written, not evaluated |
-| 3 · Final | the chosen configuration on all stage-1 data × 3 seeds + scoring of the 20 reserved sheets | 1.5–2.5 h | the final model and the one-time reserved-sheet result |
+| 1 · Screening | the §5 list × outer folds 0 and 1 × seed 0 (18 trainings) | 2.5–4.5 h | inner metrics only |
+| 2 · Confirmation | shortlist (R0 + 3) × 5 outer folds × seeds 1 and 2 (40 trainings) + dev-sheet scoring | 7–11 h with three ¼-epoch challengers, up to ~14 h if D1 and B1 are both shortlisted: plan on two evenings (the runner resumes) | inner metrics; outer predictions written, not evaluated |
+| 3 · Final | the chosen configuration on all stage-1 data × 3 seeds + scoring of the 20 reserved sheets | 0.75–2 h | the final model and the one-time reserved-sheet result |
 
 Between the nights:
 - **After Night 1:** rank and shortlist by the rule; commit the shortlist.
@@ -136,8 +137,13 @@ Between the nights:
   (P@R50 on the 20 reserved sheets against the replication model's 0.581, with a paired sheet bootstrap), and the
   words to be used for "improved", "no clear change" and "worse". Report the result whatever it is.
 
-Time estimates use the replication's measured speeds: about 1,350 training patches/s, 4,600 TTA images/s and 224
-stage-2 windows/s per seed on the RTX 3060. I-06 replaces them with measured ones.
+Time estimates (I-06) use speeds measured at full size on the RTX 3060 (`scripts/probe_improve_speed.py`, run
+outer_0) [E]: R0 70 s per D0 epoch, of which 6.5 s training (1,150 rows/s) and 63 s for its four quarter-epoch
+evaluations (7,603 rows × 8 views, 3,860 images/s); a D1 unit 27 s per quarter epoch on ResNet-18 (13 s training at
+670 rows/s, about half of it waiting for the disk; 14 s evaluation) and 38 s on ResNet-34; a run's normalisation
+pass 46 s; sheet scoring 373 windows/s per seed. Where training stops is a guess [I]: R0 after 16–21 epochs, as the
+replication's stage-2 units did; D1 after 9–14 epochs; the ¼-epoch configurations after 12–24 checks. If nothing
+stopped early, Night 1 would take about 9 h and finish on a second invocation. Details in `docs/decisions/I-06.md`.
 
 ## 7. Task cards
 
@@ -198,6 +204,9 @@ refuses to run without the final pre-registration commit (as the replication run
 ### I-06 · Smoke test and the Night 1 freeze · S
 Smoke-test every night's command on a tiny subset, measure speeds, replace the §6 estimates, freeze the screening
 list and ranking rule in a commit, then **stop and give Mark the Night 1 command**.
+- **As built (I-06):** the smoke audit found Night 2's smoke skipping its units (Night 1's had the same names) and
+  the speed probe found a GPU memory peak that would have crashed Nights 2 and 3; both fixed. Night 2 uses seeds 1
+  and 2 (Mark). `configs/improve.sha256` written. Choices and measurements in `docs/decisions/I-06.md`.
 
 ### I-07 · After Night 1 · S
 Audit the run (every unit done, config hashes), rank by the rule, commit the shortlist, prepare Night 2. **Stop.**

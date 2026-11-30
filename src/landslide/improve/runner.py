@@ -6,7 +6,7 @@
 - **Preflight** (`landslide.improve.preflight`, < 60 s; any problem exits with code 2), then the network is blocked
   and Windows is kept awake.
 - **Night 1** (screening): every configuration x outer folds 0, 1 x seed 0; inner metrics only.
-- **Night 2** (confirmation): R0 and the committed shortlist x 5 outer folds x seeds 0, 1, with outer-test
+- **Night 2** (confirmation): R0 and the committed shortlist x 5 outer folds x seeds 1, 2, with outer-test
   predictions. As soon as a fold's units are done, its 3 dev sheets are scored by each configuration's models of
   that fold (`landslide.improve.detect.score_sheets`). Nothing outer is evaluated (GI-3).
 - **Night 3** (final): the configuration of the committed selection on run `final` x seeds 0, 1, 2, then the 20
@@ -18,11 +18,14 @@ into `<runs>/<configuration>_<run>_s<seed>/`.
 
 **Resume.** A unit with `done.json` is skipped and never overwritten (one trained under another improve config
 counts as missing); a failed or interrupted unit, or one that left no status file, is trained again from scratch.
-Score files that are up to date are kept. **Cap.** From start + `runner.wall_clock_h` - `runner.eval_reserve_min`
-no unit or sheet starts, and a running unit stops at its next check; run the same command again to continue.
+A finished unit without the outer-test predictions the night needs (one trained earlier without them, e.g. by
+another night) gets them from its kept weights (`train.add_test_predictions`, I-06). Score files that are up to
+date are kept. **Cap.** From start + `runner.wall_clock_h` - `runner.eval_reserve_min` no unit or sheet starts, and a
+running unit stops at its next check; run the same command again to continue.
 **Smoke** (`--smoke`): a seeded subset of D1's storage chunks and the replication's D0 smoke subset, at most
-`smoke.check_limit` checks per unit, `smoke.outer_folds`, `smoke.seeds`, `smoke.configurations[night]`, one dev
-sheet per fold; everything under `data/improve/smoke/`. Night 3's smoke scores a dev sheet, never a reserved sheet.
+`smoke.check_limit` checks per unit, `smoke.outer_folds`, `smoke.seeds[night]`, `smoke.configurations[night]`, one
+dev sheet per fold; everything under `data/improve/smoke/`. Night 3's smoke scores a dev sheet, never a reserved
+sheet.
 
 The summary, `<results>/night<n>_summary.json` (`results/improve/` or the smoke directory), is rewritten after
 every step. It holds durations but no timestamps; the log file under `<logs>/` holds the times. This module never
@@ -159,7 +162,7 @@ def night_plan(icfg: Mapping[str, Any], night: int, smoke: bool, ipaths: Improve
     if smoke:
         cs = sm["configurations"][str(night)]
         configs = configuration_names(dict(icfg)) if cs == "all" else list(cs)
-        seeds = [int(s) for s in sm["seeds"]]
+        seeds = [int(s) for s in sm["seeds"][str(night)]]
         folds = [int(k) for k in sm["outer_folds"]]
     else:
         seeds = [int(s) for s in icfg["seeds"][n["seeds"]]]
@@ -272,6 +275,17 @@ class Backend:
         return train_unit(spec, icfg, base, out_dir, weights_path=self.weights.get(spec.recipe["arch"]),
                           paths=self.base_paths or ipaths.base, device=self.device, should_stop=should_stop,
                           check_limit=check_limit, norm_cache=ipaths.out_root / "norm", show_progress=show_progress)
+
+    def add_tests(self, configuration: str, run: str, seed: int, icfg: Mapping[str, Any], base: Mapping[str, Any],
+                  ipaths: ImprovePaths, out_dir: Path, *, keep: Mapping[str, np.ndarray] | None,
+                  show_progress: bool) -> dict[str, Any]:
+        """The outer-test predictions of a finished unit that has none, from its kept weights."""
+        from landslide.improve.train import add_test_predictions
+        from landslide.improve.units import protocol_unit
+
+        spec = protocol_unit(configuration, run, seed, icfg, ipaths=ipaths, splits=self.splits, d0=self.d0,
+                             d1=self.d1, with_test=True, keep=keep)
+        return add_test_predictions(spec, icfg, base, out_dir, device=self.device, show_progress=show_progress)
 
     # ---- scoring ----
     def load_models(self, run_dirs: Sequence[Path], icfg: Mapping[str, Any], base: Mapping[str, Any]) -> list[Any]:
@@ -437,6 +451,8 @@ class Runner:
                                   f"not {self.ihash[:12]}; it is never overwritten and counts as missing")
                 log.error("%s: %s", name, rec["problem"])
             log.info("[%d/%d] %s: done.json exists, skipped", i, n, name)
+            if "problem" not in rec and self.plan.with_test and not (d / "preds_test.csv").exists():
+                self._add_tests(configuration, run, seed, d, rec, name)
             self._record(name, rec)
             return
         if present:
@@ -480,6 +496,24 @@ class Runner:
                 rec.update(status=FAILED, error=f"train_unit returned status {st!r}")
                 log.error("[%d/%d] %s: %s", i, n, name, rec["error"])
         self._record(name, rec)
+
+    def _add_tests(self, configuration: str, run: str, seed: int, d: Path, rec: dict[str, Any], name: str) -> None:
+        """A finished unit without the night's outer-test predictions (Night 1 trained it without them): write them
+        from its kept weights. Until they exist the unit counts as missing, and the next invocation tries again."""
+        if self.deadline.over():
+            rec["problem"] = "outer-test predictions missing; not added: wall-clock cap"
+            log.warning("%s: %s", name, rec["problem"])
+            return
+        log.info("%s: finished without outer-test predictions; adding them from its kept weights", name)
+        try:
+            added = self.backend.add_tests(configuration, run, seed, self.icfg, self.base, self.ipaths, d,
+                                           keep=self.keep, show_progress=self.opts.show_progress)
+        except Exception as e:  # noqa: BLE001 - one unit never stops the run
+            log.exception("%s: adding the outer-test predictions failed", name)
+            rec["problem"] = f"outer-test predictions missing; adding them failed: {type(e).__name__}: {e}"
+        else:
+            rec.update(n_test=added.get("n_test"), test_predictions={"added_from": added.get("from"),
+                                                                     "seconds": added.get("seconds")})
 
     def _record(self, name: str, rec: dict[str, Any]) -> None:
         self.units[name] = rec
