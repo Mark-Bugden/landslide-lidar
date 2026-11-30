@@ -650,9 +650,10 @@ def add_test_predictions(spec: UnitSpec, icfg: Mapping[str, Any], base: Mapping[
     """Write a finished unit's missing test predictions from its kept weights (`best.pt`, `norm.json`).
 
     `train_unit` predicts the test sets from the kept weights after training, so this writes what it would have
-    written had it been given them (I-06). Night 2 needs it: its seed-0 units of folds 0 and 1 are Night 1's, which
-    trained without outer-test rows. `done.json` is never changed; `tests_added.json` records the addition. Refuses
-    a unit of another improve config, or one whose rows differ from `spec`'s. Returns the record.
+    written had it been given them (I-06): for a unit that a night needing outer-test predictions finds finished
+    without them (trained earlier, e.g. by another night). `done.json` is never changed; `tests_added.json` records
+    the addition. Refuses a unit of another improve config, or one whose rows differ from `spec`'s. Returns the
+    record.
     """
     out_dir = Path(out_dir)
     done = json.loads((out_dir / "done.json").read_text(encoding="utf-8"))

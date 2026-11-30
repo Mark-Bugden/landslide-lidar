@@ -54,8 +54,9 @@ artefact of a different validation set.
 - **Rank rule:** the highest score wins. Scores within 0.005 of each other count as a tie, which goes to the
   configuration with fewer changes from R0, so at the final choice R0 wins any tie.
 - **Night 1 (screening):** all 9 configurations × folds 0 and 1 × 1 seed. The shortlist is R0 plus the top 3.
-- **Night 2 (confirmation):** the shortlist × 5 folds × 2 seeds. The top configuration is chosen and committed (the
-  **selection freeze**); if it is R0 there is no new model.
+- **Night 2 (confirmation):** the shortlist × 5 folds × 2 seeds (seeds 1 and 2: Night 1 used seed 0, so no Night 1
+  result counts again). The top configuration is chosen and committed (the **selection freeze**); if it is R0
+  there is no new model.
 - **After the freeze:** the outer estimates for every shortlisted configuration against R0: the pooled matched-pair
   AUC and the P@R50 of the 15 dev sheets, each with a sheet bootstrap (2,000 replicates).
 

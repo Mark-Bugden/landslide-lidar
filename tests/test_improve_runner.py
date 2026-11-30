@@ -66,12 +66,12 @@ def test_night2_needs_a_valid_shortlist(ipaths):
     path = write(root, ICFG["paths"]["shortlist"], {"shortlist": ["R0", "W1", "S1", "B1"]})
     p = R.night_plan(ICFG, 2, False, ipaths, SPLITS)
     assert p.configurations == ("R0", "S1", "W1", "B1")  # list order
-    assert p.runs == tuple(f"outer_{k}" for k in range(5)) and p.seeds == (0, 1) and p.with_test
+    assert p.runs == tuple(f"outer_{k}" for k in range(5)) and p.seeds == (1, 2) and p.with_test
     assert p.dev_sheets == {f"outer_{k}": tuple(SPLITS["dev_sheets"][str(k)]) for k in range(5)}
     assert len(p.units()) == 40 and p.gate_files == (path,)
     s = R.night_plan(ICFG, 2, True, ipaths, SPLITS)  # smoke: no shortlist file needed, one dev sheet
     assert s.configurations == ("R0", "S1") and s.dev_sheets == {"outer_0": ("D0-a",)}
-    assert s.seeds == (0, 1) and s.with_test  # seed 0 reuses Night 1's smoke units, seed 1 trains with test rows
+    assert s.seeds == (1, 2) and s.with_test  # the night's seeds: trained with outer-test rows, 2-seed scoring
 
 
 def test_night3_needs_selection_and_preregistration(ipaths):
@@ -225,7 +225,7 @@ def test_night2_adds_test_predictions_to_night1_units(ipaths):
                      with_test=False)
     make_runner(ipaths, n1, FakeBackend(improve_hash(ICFG))).run()
     assert not list(ipaths.runs.glob("*/preds_test.csv"))
-    # Night 2 (shortlist R0, S1): the seed-0 units of folds 0 and 1 are Night 1's; one addition fails
+    # a Night 2 whose seeds overlap Night 1's (shortlist R0, S1): the seed-0 units are Night 1's; one addition fails
     be = FakeBackend(improve_hash(ICFG), fail_tests={"S1_outer_1_s0"})
     make_runner(ipaths, night2_plan(ipaths), be).run()
     assert [c[1] for c in be.calls if c[0] == "add_tests"] == ["R0_outer_0_s0", "S1_outer_0_s0", "R0_outer_1_s0",

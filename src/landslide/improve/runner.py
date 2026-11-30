@@ -6,7 +6,7 @@
 - **Preflight** (`landslide.improve.preflight`, < 60 s; any problem exits with code 2), then the network is blocked
   and Windows is kept awake.
 - **Night 1** (screening): every configuration x outer folds 0, 1 x seed 0; inner metrics only.
-- **Night 2** (confirmation): R0 and the committed shortlist x 5 outer folds x seeds 0, 1, with outer-test
+- **Night 2** (confirmation): R0 and the committed shortlist x 5 outer folds x seeds 1, 2, with outer-test
   predictions. As soon as a fold's units are done, its 3 dev sheets are scored by each configuration's models of
   that fold (`landslide.improve.detect.score_sheets`). Nothing outer is evaluated (GI-3).
 - **Night 3** (final): the configuration of the committed selection on run `final` x seeds 0, 1, 2, then the 20
@@ -18,9 +18,9 @@ into `<runs>/<configuration>_<run>_s<seed>/`.
 
 **Resume.** A unit with `done.json` is skipped and never overwritten (one trained under another improve config
 counts as missing); a failed or interrupted unit, or one that left no status file, is trained again from scratch.
-A finished unit without the outer-test predictions Night 2 needs (Night 2's seed-0 units of folds 0 and 1 are
-Night 1's) gets them from its kept weights (`train.add_test_predictions`, I-06). Score files that are up to date
-are kept. **Cap.** From start + `runner.wall_clock_h` - `runner.eval_reserve_min` no unit or sheet starts, and a
+A finished unit without the outer-test predictions the night needs (one trained earlier without them, e.g. by
+another night) gets them from its kept weights (`train.add_test_predictions`, I-06). Score files that are up to
+date are kept. **Cap.** From start + `runner.wall_clock_h` - `runner.eval_reserve_min` no unit or sheet starts, and a
 running unit stops at its next check; run the same command again to continue.
 **Smoke** (`--smoke`): a seeded subset of D1's storage chunks and the replication's D0 smoke subset, at most
 `smoke.check_limit` checks per unit, `smoke.outer_folds`, `smoke.seeds[night]`, `smoke.configurations[night]`, one

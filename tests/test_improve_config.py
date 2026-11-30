@@ -103,8 +103,10 @@ def test_nights_and_selection_values():
     n = CFG["splits"]["outer_folds"]["n"]
     nights = CFG["nights"]
     assert nights["1"]["outer_folds"] == [0, 1] and CFG["seeds"][nights["1"]["seeds"]] == [0]
-    assert nights["2"]["outer_folds"] == list(range(n)) and CFG["seeds"][nights["2"]["seeds"]] == [0, 1]
+    assert nights["2"]["outer_folds"] == list(range(n)) and CFG["seeds"][nights["2"]["seeds"]] == [1, 2]
+    assert not set(CFG["seeds"]["screening"]) & set(CFG["seeds"]["confirmation"])  # Night 2 re-tests from scratch
     assert CFG["seeds"][nights["3"]["seeds"]] == BASE["train"]["seeds"]
+    assert all(CFG["smoke"]["seeds"][k] == CFG["seeds"][v["seeds"]] for k, v in nights.items())  # smoke = night
     sel = CFG["selection"]
     assert sel["guard"]["reference"] == "R0" and sel["guard"]["tolerance"] == sel["tie_margin"] == 0.005
     assert sel["shortlist_size"] == 3

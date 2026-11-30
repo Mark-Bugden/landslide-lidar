@@ -1,6 +1,6 @@
 {
   "name": "landslide_lidar_improvement",
-  "status": "DRAFT (I-01). The configurations, seeds and ranking rule freeze in the commit before Night 1 (I-06), which writes this file's hash to configs/improve.sha256.",
+  "status": "FROZEN 2026-12-01 at the Night 1 freeze commit (before any improvement training)",
   "base": {
     "config": "configs/landslide.json",
     "config_hash": "1ae1a9b787d8cb2567c265ae8812d28dc913c80c888edfc8103740f55d895adb",
@@ -12,7 +12,8 @@
     "docs/decisions/I-02.md",
     "docs/decisions/I-03.md",
     "docs/decisions/I-04.md",
-    "docs/decisions/I-05.md"
+    "docs/decisions/I-05.md",
+    "docs/decisions/I-06.md"
   ],
   "paths": {
     "data_dir": "data/improve",
@@ -289,12 +290,13 @@
     "final_rule": "The first configuration by the rank rule over the Night 2 units, R0 included. If R0 is chosen there is no new model, and the demo keeps the replication model."
   },
   "seeds": {
+    "note": "Confirmation uses seeds 1 and 2, not 0 and 1 (Mark, 2026-12-01; I-06): with seed 0, a shortlisted configuration's Night 1 units (folds 0 and 1, seed 0) would be identical to two of its Night 2 units, so the results that put it on the shortlist would count again in the final choice, a head start R0 (always shortlisted) would not get. With seeds 1 and 2 Night 2 re-tests the shortlist from scratch.",
     "screening": [
       0
     ],
     "confirmation": [
-      0,
-      1
+      1,
+      2
     ],
     "final": [
       0,
@@ -349,7 +351,7 @@
   "runner": {
     "wall_clock_h": 8.0,
     "eval_reserve_min": 15,
-    "resume": "A night that doesn't finish continues when its command is run again; finished units are skipped, failed or interrupted units are trained again from scratch, finished dev-sheet and reserved-sheet scores are kept. A finished unit that lacks the night's outer-test predictions (Night 2's seed-0 units of folds 0 and 1 were trained by Night 1, without them) gets them from its kept weights (best.pt, norm.json), which is what training would have written (I-06).",
+    "resume": "A night that doesn't finish continues when its command is run again; finished units are skipped, failed or interrupted units are trained again from scratch, finished dev-sheet and reserved-sheet scores are kept. A finished unit that lacks the night's outer-test predictions (one trained earlier without them, e.g. by another night) gets them from its kept weights (best.pt, norm.json), which is what training would have written (I-06).",
     "order": "Outer fold, then configuration (list order), then seed. Night 2 scores a fold's dev sheets with each configuration's models of that fold as soon as the fold's units are done; Night 3 scores the 20 reserved sheets after its 3 units.",
     "cap": "From start + wall_clock_h - eval_reserve_min no unit or sheet starts and a running unit stops at its next check (interrupted.json); the next invocation continues.",
     "summary": "results/improve/night<n>_summary.json (data/improve/smoke/results/ in smoke mode): durations, no timestamps; the log file holds the times.",
@@ -366,14 +368,14 @@
     "outer_folds": [
       0
     ],
-    "seeds_note": "Each night's own seeds (I-06): Night 2's smoke then reuses Night 1's seed-0 units (adding their outer-test predictions from the kept weights), trains seed 1 with outer-test predictions and scores its dev sheet with a 2-seed ensemble, as the real Night 2 does; Night 3's smoke scores with a 3-seed ensemble.",
+    "seeds_note": "Each night's own seeds (I-06), so each smoke test does what its night does: Night 2's smoke trains its units with outer-test predictions and scores its dev sheet with a 2-seed ensemble, Night 3's with a 3-seed ensemble.",
     "seeds": {
       "1": [
         0
       ],
       "2": [
-        0,
-        1
+        1,
+        2
       ],
       "3": [
         0,
