@@ -7,6 +7,7 @@ from __future__ import annotations
 import copy
 import json
 import os
+import re
 
 os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")  # before anything starts CUDA
 
@@ -311,6 +312,9 @@ def test_main_exit_codes(tmp_path, monkeypatch):
     assert len([c for c in be.calls if c[0] == "train"]) == 9
     assert (ip.results / "night1_summary.json").exists() and not (tmp_path / "results").exists()
     assert list((tmp_path / "data" / "improve" / "smoke" / "logs").glob("night1_*.log"))
+    s = json.loads((ip.results / "night1_summary.json").read_text(encoding="utf-8"))
+    assert s["log_dir"] == "data/improve/smoke/logs" and "log_file" not in s  # the log's name holds the start time
+    assert not re.search(r"20\d{6}_\d{6}", json.dumps(s))
 
 
 # ======================================================================================================================

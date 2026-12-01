@@ -388,7 +388,8 @@ class Runner:
             "status": "running", "wall_seconds": None, "improve_config_hash": self.ihash,
             "frozen_hash": info.get("frozen_hash"), "freeze_commit": info.get("freeze_commit"),
             "git_commit": commit, "git_dirty": None if dirty is None else bool(dirty),
-            "log_file": None if log_file is None else _rel(root, log_file),
+            # the folder only: the log's name carries the start time, and tracked results hold no timestamps (I-07)
+            "log_dir": None if log_file is None else _rel(root, log_file.parent),
             "cap": {"wall_clock_h": round(deadline.cap_s / 3600, 4),
                     "source": "--max-hours" if opts.max_hours is not None else "runner.wall_clock_h",
                     "eval_reserve_min": round(deadline.reserve_s / 60, 2), "reached": False},
