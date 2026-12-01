@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         "audit": {"units": len(units), "problems": [], "checks": "landslide.improve.audit (I-07)"},
     }
     dest = ipaths.results / "shortlist.json"
-    dest.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    dest.write_bytes((json.dumps(out, indent=1, ensure_ascii=False) + "\n").encode("utf-8"))  # "\n" on Windows too
 
     log.info("%-4s %-9s %-9s %-9s %-6s %-5s %s", "id", "score", "matched", "backgr.", "guard", "rank", "changes")
     for c, v in configs.items():
