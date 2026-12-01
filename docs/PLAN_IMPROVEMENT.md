@@ -124,7 +124,7 @@ R0).
 
 | Night | Runs | Estimated time (I-06) [I] | Produces |
 | --- | --- | --- | --- |
-| 1 · Screening | the §5 list × outer folds 0 and 1 × seed 0 (18 trainings) | 2.5–4.5 h | inner metrics only |
+| 1 · Screening | the §5 list × outer folds 0 and 1 × seed 0 (18 trainings) | 2.5–4.5 h; took 4.9 h [E] | inner metrics only |
 | 2 · Confirmation | shortlist (R0 + 3) × 5 outer folds × seeds 1 and 2 (40 trainings) + dev-sheet scoring | 7–11 h with three ¼-epoch challengers, up to ~14 h if D1 and B1 are both shortlisted: plan on two evenings (the runner resumes) | inner metrics; outer predictions written, not evaluated |
 | 3 · Final | the chosen configuration on all stage-1 data × 3 seeds + scoring of the 20 reserved sheets | 0.75–2 h | the final model and the one-time reserved-sheet result |
 
@@ -210,6 +210,9 @@ list and ranking rule in a commit, then **stop and give Mark the Night 1 command
 
 ### I-07 · After Night 1 · S
 Audit the run (every unit done, config hashes), rank by the rule, commit the shortlist, prepare Night 2. **Stop.**
+- **As built (I-07):** Night 1 finished all 18 units in 4.9 h. `landslide.improve.audit` (reused by I-08) passed
+  them; `scripts/shortlist_improve.py` applied the committed rule: **shortlist R0, D1, S1, W1**
+  (`results/improve/shortlist.json`). Choices in `docs/decisions/I-07.md`.
 
 ### I-08 · After Night 2 · M
 Audit, choose by the rule, commit the selection freeze, then compute the outer estimates for every shortlisted
